@@ -1,0 +1,6 @@
+name = "HiddenBitGrid"
+version = "1.0.0"
+defaultTargets = ["HiddenBitGrid"]
+
+[[lean_lib]]
+name = "HiddenBitGrid"

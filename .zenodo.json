@@ -1,0 +1,30 @@
+{
+  "title": "Exponential Parallel Repetition from Hidden Vertex Grids",
+  "version": "1.0.0",
+  "publication_date": "2026-12-11",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "creators": [
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669",
+      "affiliations": []
+    },
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "affiliations": []
+    }
+  ],
+  "description": "<p>We prove true exponential parallel repetition for classical multiplayer games via an elementary hidden-vertex complete-grid and diagonal answer-collision method. On the seven-triple ternary slice <i>S</i><sub>7</sub> = {(<i>x</i>, <i>y</i>, <i>z</i>) &isin; {0, 1, 2}<sup>3</sup> : <i>x</i> + <i>y</i> + <i>z</i> = 3}, every imperfect fixed-answer game under any strictly positive law &mu; satisfies val<sub>&mu;</sub>(<i>G</i><sup>&otimes;<i>n</i></sup>) &le; (1 &minus; &lambda; + &lambda;<i>r</i><sub><i>k</i><sub>0</sub></sub>)<sup><i>n</i></sup> &le; exp(&minus;<i>c</i>&lambda;<i>n</i>/<i>k</i><sub>0</sub><sup>2</sup>) for every <i>n</i> &ge; 1, where <i>k</i><sub>0</sub> counts accepting central answer triples.</p><p>For general finite incidence hypergraphs and product latent factorizations &Phi;, we give an exact if-and-only-if characterization of full-diagonal complete grids via a single finite canonical relation <i>C</i><sub>&Phi;</sub> and its local-section condition, together with a multi-fiber collision-class rate of order (1 + max<sub><i>t</i></sub> <i>K</i><sub><i>t</i></sub>)<sup>&minus;(<i>m</i>&minus;1)</sup> covering connected binary-vertex graphs, collapsed- and partitioned-diagonal hypergraphs, and right-Sidon coboundaries in arbitrary (including non-abelian) groups. A conditional-copy transfer extends exponential and polynomial repetition to playerwise products <i>S</i> &times; <i>T</i> with arbitrary coupled predicates, including every fixed power <i>S</i><sub>7</sub><sup><i>r</i></sup>. We also classify independent-vertex models of full integer slices <i>P</i><sub><i>m</i>,<i>c</i></sub>, extend Behrend growing-answer lower bounds to every nondegenerate slice, exhibit an arc-consistent 18/19 incidence-parity game on <i>P</i><sub>5,6</sub> defeating both <i>C</i><sub>&Phi;</sub> and all fixed exposed-difference graphs, and establish domain-pruning and connected-pair flag-synchronization exponential criteria.</p>",
+  "keywords": [
+    "parallel repetition",
+    "classical multiplayer games",
+    "hidden vertex grids",
+    "Sidon sets",
+    "hypergraph coboundaries",
+    "integer slices"
+  ]
+}

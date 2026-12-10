@@ -1,0 +1,82 @@
+{
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "zero_mathlib": true,
+  "targets": [
+    "HiddenBitGrid.SpecGate.gate_jensen_grid_general",
+    "HiddenBitGrid.SpecGate.gate_conditional_transcript_word_bound",
+    "HiddenBitGrid.SpecGate.gate_multifiber_diagonal_bound",
+    "HiddenBitGrid.SpecGate.gate_s7_exponential_parallel_repetition",
+    "HiddenBitGrid.SpecGate.gate_s7_exp_base_lt_one",
+    "HiddenBitGrid.SpecGate.gate_s7_uniform_exponential_parallel_repetition",
+    "HiddenBitGrid.SpecGate.gate_sidon_exponential_parallel_repetition",
+    "HiddenBitGrid.SpecGate.gate_sidon_exp_base_lt_one",
+    "HiddenBitGrid.SpecGate.rfl_s7NuRate",
+    "HiddenBitGrid.SpecGate.rfl_sidonNuRate",
+    "HiddenBitGrid.SpecGate.nonvacuity_multifiber_positive_length",
+    "HiddenBitGrid.SpecGate.nonvacuity_s7_positive_prob",
+    "HiddenBitGrid.SpecGate.nonvacuity_sidon_positive_length"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "sorry_count": 0,
+  "custom_axiom_count": 0,
+  "native_decide_count": 0,
+  "export_bytes": 25040202,
+  "export_sha256": "0041186e402665c2bf678f2b20a098c1a277675d96e3d82241d6d1f881bc2558",
+  "kernels": {
+    "leanchecker": {
+      "exit": 0,
+      "output": "Lean default kernel accepts the solution"
+    },
+    "leanchecker-paranoid": {
+      "exit": 0,
+      "output": "Lean default kernel accepts the solution"
+    },
+    "nanoda_bin": {
+      "exit": 0,
+      "declarations": 5372,
+      "output": "Checked 5372 declarations with no errors"
+    }
+  },
+  "modules": {
+    "HiddenBitGrid.lean": {
+      "lines": 8,
+      "sha256": "be4474b92d221f22e5d09c0ab3d86eb80f4e7fc6f8a17ea822f3e06d24f3d801"
+    },
+    "HiddenBitGrid/Finite.lean": {
+      "lines": 168,
+      "sha256": "362f0368e4ab04381864fd7f2a1fab61adafdeb31f2b48996babcaf55187c1ca"
+    },
+    "HiddenBitGrid/Jensen.lean": {
+      "lines": 165,
+      "sha256": "be0fd9b35fa18ec6101b95e85e5c98eb907ce92548ac2d685398a61c809aed33"
+    },
+    "HiddenBitGrid/Counting.lean": {
+      "lines": 125,
+      "sha256": "850f2a0d2095736bee595cb784c4e2ebfad3284e1854a954008b9a840e0630db"
+    },
+    "HiddenBitGrid/ConditionalGrid.lean": {
+      "lines": 662,
+      "sha256": "890073581721b4b9ffd1d9627bfe792e04e65c51858b57eb8a212f82eb83eaf0"
+    },
+    "HiddenBitGrid/MultiFiber.lean": {
+      "lines": 481,
+      "sha256": "27797b80ebf66385f4a43a7fab50fffcf3d77b3ed15436f5ecde1cf2b7643686"
+    },
+    "HiddenBitGrid/S7Theorem.lean": {
+      "lines": 628,
+      "sha256": "ed46a84fad130c709e0c8fef9b6997c8cdfde963160c99d78b64fab234ed3a95"
+    },
+    "HiddenBitGrid/SidonTheorem.lean": {
+      "lines": 608,
+      "sha256": "3c71c3fe20bc2196a20236c9d7017944dc45872263b4c202b15f1d5d056b5c27"
+    },
+    "HiddenBitGrid/SpecGate.lean": {
+      "lines": 281,
+      "sha256": "6d07c7bfcaa1921ddff635534ca0bca0ca226a39423bd0d2cfd60809f95ca4b2"
+    }
+  }
+}
