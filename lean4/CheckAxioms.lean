@@ -1,0 +1,14 @@
+import HiddenBitGrid.SpecGate
+#print axioms HiddenBitGrid.SpecGate.gate_jensen_grid_general
+#print axioms HiddenBitGrid.SpecGate.gate_conditional_transcript_word_bound
+#print axioms HiddenBitGrid.SpecGate.gate_multifiber_diagonal_bound
+#print axioms HiddenBitGrid.SpecGate.gate_s7_exponential_parallel_repetition
+#print axioms HiddenBitGrid.SpecGate.gate_s7_exp_base_lt_one
+#print axioms HiddenBitGrid.SpecGate.gate_s7_uniform_exponential_parallel_repetition
+#print axioms HiddenBitGrid.SpecGate.gate_sidon_exponential_parallel_repetition
+#print axioms HiddenBitGrid.SpecGate.gate_sidon_exp_base_lt_one
+#print axioms HiddenBitGrid.SpecGate.rfl_s7NuRate
+#print axioms HiddenBitGrid.SpecGate.rfl_sidonNuRate
+#print axioms HiddenBitGrid.SpecGate.nonvacuity_multifiber_positive_length
+#print axioms HiddenBitGrid.SpecGate.nonvacuity_s7_positive_prob
+#print axioms HiddenBitGrid.SpecGate.nonvacuity_sidon_positive_length

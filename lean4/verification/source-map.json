@@ -1,0 +1,117 @@
+{
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "modules": {
+    "HiddenBitGrid.lean": {
+      "delivered_sha256": "be4474b92d221f22e5d09c0ab3d86eb80f4e7fc6f8a17ea822f3e06d24f3d801",
+      "receipt_sha256": "be4474b92d221f22e5d09c0ab3d86eb80f4e7fc6f8a17ea822f3e06d24f3d801",
+      "without_block_comments_sha256": "be4474b92d221f22e5d09c0ab3d86eb80f4e7fc6f8a17ea822f3e06d24f3d801"
+    },
+    "HiddenBitGrid/Finite.lean": {
+      "delivered_sha256": "362f0368e4ab04381864fd7f2a1fab61adafdeb31f2b48996babcaf55187c1ca",
+      "receipt_sha256": "362f0368e4ab04381864fd7f2a1fab61adafdeb31f2b48996babcaf55187c1ca",
+      "without_block_comments_sha256": "7b3e0b1b26457339d84f5d67a305fa214c417549511802b9e53252490593cb44"
+    },
+    "HiddenBitGrid/Jensen.lean": {
+      "delivered_sha256": "be0fd9b35fa18ec6101b95e85e5c98eb907ce92548ac2d685398a61c809aed33",
+      "receipt_sha256": "be0fd9b35fa18ec6101b95e85e5c98eb907ce92548ac2d685398a61c809aed33",
+      "without_block_comments_sha256": "7ef002e00748b9ea4d2463fb7d868cfaab379ab3db38ac9460b5c7c63540b1d5"
+    },
+    "HiddenBitGrid/Counting.lean": {
+      "delivered_sha256": "850f2a0d2095736bee595cb784c4e2ebfad3284e1854a954008b9a840e0630db",
+      "receipt_sha256": "850f2a0d2095736bee595cb784c4e2ebfad3284e1854a954008b9a840e0630db",
+      "without_block_comments_sha256": "a53645b362c098b195228d9289479fd80b5ea79d1f36a893459790c4260c00a9"
+    },
+    "HiddenBitGrid/ConditionalGrid.lean": {
+      "delivered_sha256": "b7ef2e932438c64affc0172db7315c8024bb7445b2973f986bc630b3c410692b",
+      "receipt_sha256": "890073581721b4b9ffd1d9627bfe792e04e65c51858b57eb8a212f82eb83eaf0",
+      "without_block_comments_sha256": "81301cc5b342667abfb9b85f973836fd0607ae1dfbd34e002dac2380d91363d7"
+    },
+    "HiddenBitGrid/MultiFiber.lean": {
+      "delivered_sha256": "e38482f2ba48661e92024fcd46a838404d6666d44b6137f88880287d41484d32",
+      "receipt_sha256": "27797b80ebf66385f4a43a7fab50fffcf3d77b3ed15436f5ecde1cf2b7643686",
+      "without_block_comments_sha256": "529fa32d2d07a4f8feb10c06a7280aa80fc0d9a539f886ad12accd6bb11d408c"
+    },
+    "HiddenBitGrid/S7Theorem.lean": {
+      "delivered_sha256": "0d88dd86201875705a87aa45b32d94d486d2ff37d39faecd80a5fe815265956c",
+      "receipt_sha256": "ed46a84fad130c709e0c8fef9b6997c8cdfde963160c99d78b64fab234ed3a95",
+      "without_block_comments_sha256": "775af5e7709953d7cb124adcbc3a6608870a5e99932d1427bb819c058a411b09"
+    },
+    "HiddenBitGrid/SidonTheorem.lean": {
+      "delivered_sha256": "4b67d133220d6d1765ebb023bb66169837d5bfdb4a5b0fd870dd418c0e88c42e",
+      "receipt_sha256": "3c71c3fe20bc2196a20236c9d7017944dc45872263b4c202b15f1d5d056b5c27",
+      "without_block_comments_sha256": "6bf83bdea2da3b63f3938290e59de048647eeb8ddf6fae6063132e11ed2a1904"
+    },
+    "HiddenBitGrid/SpecGate.lean": {
+      "delivered_sha256": "94e75f771515b607c453ff8d600f1aa72ce10bf0a21f81fec7e57c1a021885cc",
+      "receipt_sha256": "6d07c7bfcaa1921ddff635534ca0bca0ca226a39423bd0d2cfd60809f95ca4b2",
+      "without_block_comments_sha256": "5770298d4b3bbda527088d058173ac860c5abe5c025186a9e80051a0a4d7a944"
+    }
+  },
+  "axioms_by_target": {
+    "HiddenBitGrid.SpecGate.gate_jensen_grid_general": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiddenBitGrid.SpecGate.gate_conditional_transcript_word_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiddenBitGrid.SpecGate.gate_multifiber_diagonal_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiddenBitGrid.SpecGate.gate_s7_exponential_parallel_repetition": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiddenBitGrid.SpecGate.gate_s7_exp_base_lt_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiddenBitGrid.SpecGate.gate_s7_uniform_exponential_parallel_repetition": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiddenBitGrid.SpecGate.gate_sidon_exponential_parallel_repetition": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiddenBitGrid.SpecGate.gate_sidon_exp_base_lt_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiddenBitGrid.SpecGate.rfl_s7NuRate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiddenBitGrid.SpecGate.rfl_sidonNuRate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiddenBitGrid.SpecGate.nonvacuity_multifiber_positive_length": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiddenBitGrid.SpecGate.nonvacuity_s7_positive_prob": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiddenBitGrid.SpecGate.nonvacuity_sidon_positive_length": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  }
+}

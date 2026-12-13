@@ -3,7 +3,7 @@ import HiddenBitGrid.ConditionalGrid
 namespace HiddenBitGrid
 
 /-!
-# Multi-Fiber Collision-Class Bound (Pass 3B Theorem 3)
+# Multi-Fiber Collision-Class Bound
 
 Proves the exact collision-class probability bound on `L` independent diagonal rows drawn
 uniformly from a finite latent space `H : Enum α` with coarse map `Φ : α → β`:
@@ -238,7 +238,7 @@ theorem avg_typeColumnFactor
   grind
 
 /-- Specification of one target diagonal type in a multi-fiber collision witness
-(Pass 3B Theorem 3). The `tag` function is bundled per witness so no global function
+for the uniform distribution. The `tag` function is bundled per witness so no global function
 over outside/empty-tag witnesses is ever required. -/
 structure FiberWitness (α β : Type) (L n : Nat) where
   t : β
@@ -251,13 +251,13 @@ structure FiberWitness (α β : Type) (L n : Nat) where
   tagEnum : Enum τ
   tag : Word (Word β L) n → Fin n → Fin L → τ
 
-/-- **Pass 3B Theorem 3 (General Multi-Fiber Collision-Class Exponential Bound — Non-Vacuous)**:
+/-- **Multi-fiber collision-class bound**:
 Let `H : Enum α` be any finite latent space with coarse map `Φ : α → β` (with `S : Enum β`),
 and let `witnesses : List (FiberWitness α β L n)` be any finite list of target diagonal types
 whose embedded fiber subsets `w.D` map injectively into `Φ⁻¹(w.t)` and carry their own
 transcript-determined tag maps `w.tag`.
 Suppose an all-win event `W` on `Word (Word α L) n` satisfies: for every coarse diagonal
-transcript `qs` and coordinate `i`, winning prevents EVERY witness `w ∈ witnesses` from
+transcript `qs` and coordinate `i`, winning prevents all witnesses `w ∈ witnesses` from
 simultaneously having a tag class covering all of `w.D`.
 Then the probability of `W` is at most
 `(∑_{w ∈ witnesses} |w.D|^{|w.tagEnum|} * (1 - 1 / |H|)^L)^n`. -/

@@ -3,17 +3,17 @@ import HiddenBitGrid.MultiFiber
 namespace HiddenBitGrid
 
 /-!
-# Track 3 Theorem 1: True Exponential Parallel Repetition on `S7 = {x + y + z = 3}`
+# Exponential Parallel Repetition on `S7 = {x + y + z = 3}`
 
-Proves 100% end-to-end in Zero-Mathlib Lean 4 (pure `{propext, Classical.choice, Quot.sound}`):
+Proved in Lean 4 without Mathlib (pure `{propext, Classical.choice, Quot.sound}`):
 For every imperfect classical three-player game `G` on the seven-triple support
 `S7 = {(x, y, z) ∈ (Fin 3)^3 : x + y + z = 3}` with finite answer alphabets of sizes
 `k1, k2, k3 ≥ 1` (`K = k1 * k2 * k3`), every
 strictly positive rational law `μ` on `S7` (`∑ μ = 1`, `∀ t, 0 < μ t`), and every `n : Nat`,
 every `n`-round deterministic strategy `S` satisfies
-  `winProb G μ n S ≤ θ(μ, K)^n`
+  `S7WinProb G μ n S ≤ θ(μ, K)^n`
 with explicit rational base `θ(μ, K) = 1 - λ + λ * (1 - (13423 / 131072) / (216 * K^2)) < 1`,
-where `λ = min_{t ∈ S7} μ(t) / ν(t) > 0` (yielding the sharp `Ω(λ n / K^2)` exponent).
+where `λ = min_{t ∈ S7} μ(t) / ν(t) > 0` (yielding the `Ω(λ n / K^2)` exponent).
 -/
 
 /-- The seven-triple support `S7 = {(x, y, z) ∈ (Fin 3)^3 : x + y + z = 3}`. -/
@@ -282,7 +282,7 @@ theorem avg_tri3_eq_avg_triWords (n : Nat) (f : Word Bool n → Word Bool n → 
     (fun z => f (fun i => (z i).1) (fun i => (z i).2.1) (fun i => (z i).2.2))
   simpa only [Enum.avg_prod, e] using h
 
-/-- **Core Recombination Lemma (§1.2 of Track 3)**:
+/-- **Core Recombination Lemma**:
 Suppose an `L × L × L` tripartite grid `(U, V, W)` wins at coordinate `i` on every play
 `(a, b, c) ∈ (Fin L)^3`. If two diagonal indices `a, b : Fin L` have the SAME deterministic
 answer triple at coordinate `i`, with `a` having hidden bit `000` and `b` having hidden bit
@@ -470,8 +470,8 @@ theorem s7_nu_grid_power_bound (G : S7Game) (himp : G.IsImperfect) (n L : Nat)
   rw [hbase] at hdiag
   exact Rat.le_trans hj hdiag
 
-/-- Explicit sharp rational decay base under `s7Nu` at `L = 6 * K`:
-`r_K = 1 - (13423 / 131072) / (216 * K^2) < 1`, giving the sharp `Ω(n / K^2)` exponent! -/
+/-- Explicit rational decay base under `s7Nu` at `L = 6 * K`:
+`r_K = 1 - (13423 / 131072) / (216 * K^2) < 1`, giving the `Ω(n / K^2)` exponent. -/
 def s7NuRate (K : Nat) : Rat :=
   1 - ((13423 : Rat) / 131072) / ((216 * K * K : Nat) : Rat)
 
@@ -530,7 +530,7 @@ theorem s7Nu_total_one : s7Enum.total s7Nu = 1 := by
     Subtype.mk.injEq, Prod.mk.injEq, and_true, true_and, ↓reduceIte]
   grind
 
-/-- **Track 3 Theorem 1 (Full End-to-End Exponential Parallel Repetition on `S7`)**:
+/-- **Exponential parallel repetition on `S7`**:
 For EVERY imperfect classical three-player game `G` on `S7 = {x + y + z = 3}` with finite
 answer alphabets `Fin k1, Fin k2, Fin k3`, EVERY rational probability distribution `μ` on `S7`
 (`∑ μ = 1`) dominating `lam * s7Nu` with `0 < lam ≤ 1`, and EVERY `n : Nat`, EVERY `n`-round

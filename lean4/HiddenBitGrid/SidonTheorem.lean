@@ -3,7 +3,7 @@ import HiddenBitGrid.S7Theorem
 namespace HiddenBitGrid
 
 /-!
-# Track 3 Theorem 2: Exponential Parallel Repetition for Collapsed-Diagonal & Sidon Triangle Supports
+# Exponential Parallel Repetition for Collapsed-Diagonal & Sidon Triangle Supports
 
 For every `d ≥ 2` and every collapsed-diagonal triangle map
   `Φ(u, v, w) = (φ₁(u, v), φ₂(v, w), φ₃(w, u))`
@@ -11,7 +11,7 @@ For every `d ≥ 2` and every collapsed-diagonal triangle map
 every finite Sidon difference set and every non-abelian right-Sidon quotient set on a triangle),
 every imperfect classical three-player game `G` with finite answer alphabets and every strictly
 positive rational law `μ` on the image support satisfies
-  `SidonWinProb M G μ n S ≤ θ^n`
+  `SidonWinProb G μ n S ≤ θ^n`
 for every `n : Nat` with an explicit rational base `0 ≤ θ < 1`.
 -/
 
@@ -202,7 +202,7 @@ theorem SidonAllWin_restrict {M : CollapsedTriangle} {G : SidonGame M} {n : Nat}
   exact hi
 
 open Classical in
-/-- **Collapsed-Diagonal Recombination Lemma (Track 3 Theorem 2)**:
+/-- **Collapsed-Diagonal Recombination Lemma**:
 If a winning `L × L × L` grid contains `d` diagonal plays `idx u : Fin L` (`u : Fin d`)
 realizing EVERY constant triple `(u, u, u)` at coordinate `i` with the SAME answer triple
 `(a1, a2, a3)`, then recombining the `d^3` subgrid plays `(idx u, idx v, idx w)` produces
@@ -523,8 +523,8 @@ theorem sidon_nu_exp_bound (M : CollapsedTriangle) (G : SidonGame M)
   have hM : 0 < (sidonL M.d G.K) ^ 3 := Nat.pow_pos (sidonL_pos M.hd)
   exact rat_root_bound hδ0 hρ0 hρ1 hM hpow
 
-/-- **Track 3 Theorem 2 (Full End-to-End Positive-Law Exponential Parallel Repetition for
-ALL Collapsed-Diagonal Triangle / Sidon Supports)**:
+/-- **Positive-law exponential parallel repetition for
+collapsed-diagonal triangles and right-Sidon quotients**:
 For EVERY `d ≥ 2`, EVERY collapsed-diagonal triangle model `M`, EVERY imperfect game `G`,
 EVERY rational probability distribution `μ` on `M.X1 × M.X2 × M.X3` (`∑ μ = 1`) dominating
 `lam * M.nu` (`0 < lam ≤ 1`), and EVERY `n : Nat`, EVERY `n`-round deterministic strategy `S`

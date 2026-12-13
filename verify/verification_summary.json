@@ -18,7 +18,8 @@
         "Two- and three-label triangle potentials: 18 full central images; odd width excluded.",
         "Two-round coupled sampling (single, grid, duplicate): 3/4 21/64 51/256",
         "Conditional-copy extractions with two-entry core vectors: 2048"
-      ]
+      ],
+      "script_sha256": "0ebc5bcee5a1777d605409b650d8905b884b2cb3c78d76d95b501a27040199d9"
     },
     "verify_slices.py": {
       "ast_asserts": 0,
@@ -36,7 +37,8 @@
         "Nested rectangle images for P(4,5): 47",
         "Endomorphism counts 9, 13, 13; both asymmetric slices have 12 points.",
         "Deletion flags (center-rooted on P(5,6)) and p=2 whole-word agreement diagnostics: P(4,4), P(4,5), P(5,6)."
-      ]
+      ],
+      "script_sha256": "7097bc9877a5a8b3bccb10413cbec5e90b3ef5efe64bf400acb5898954d36184"
     },
     "verify_hidden_grid.py": {
       "ast_asserts": 0,
@@ -56,7 +58,8 @@
         "adaptive-pair survival at two coordinates: 3757/4096",
         "Sidon support 25, balanced intervals through radius 5, erased-diagonal game 13/19",
         "cycle sampler: exact identity 1/512, all 65,536 one-round sets"
-      ]
+      ],
+      "script_sha256": "af3b04a793c0cc82a2b13ac5c563df3971bd2930ed7f415816f5780fa3703699"
     },
     "verify_tensor_and_conditioning.py": {
       "ast_asserts": 0,
@@ -73,7 +76,22 @@
         "sparse ternary law: all 27 Bob words for three signed/indicator tests",
         "all 343 length-three words in each of two positive-law mixtures",
         "interval increment/score orbits on 35 slices; exhaustive endomorphisms through width 2 and three image tests"
-      ]
+      ],
+      "script_sha256": "c497d8ae3ff7d6522b07199fc2e99a681bb8658695e48e2dcf42a6ba3a4b4ccf"
+    },
+    "verify_boundaries.py": {
+      "stdout_bytes": 440,
+      "stdout_sha256": "6bc5da87155f37c303a0dd45a99421db4780b62492584784909d1d1523fe3df8",
+      "lines": [
+        "Connected 3x3 and 3x4 graphs (section, obstruction, pin sets): 1034 966 33042",
+        "Corner game (tables, families, local tests, images with multiplicity): 6859 127 2352 9 42",
+        "Marked graph (sides, K, transcripts, arrays): (3, 3, 4) 3 343 1024",
+        "Marked graph (sides, K, transcripts, arrays): (2, 3, 2, 2) 3 225 512",
+        "Marked graph (sides, K, transcripts, arrays): (3, 3, 4) 4 343 1024",
+        "Marked graph (sides, K, transcripts, arrays): (2, 3, 2, 2) 4 225 512"
+      ],
+      "ast_asserts": 0,
+      "script_sha256": "25c8731e69f608136c4fc7dde01c3abb5557b7524a8254319d4fd90fdecf9417"
     }
   }
 }

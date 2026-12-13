@@ -1,7 +1,7 @@
 {
   "title": "Exponential Parallel Repetition from Hidden Vertex Grids",
-  "version": "1.0.0",
-  "publication_date": "2026-12-11",
+  "version": "2.0.0",
+  "publication_date": "2026-12-14",
   "upload_type": "publication",
   "publication_type": "preprint",
   "access_right": "open",
@@ -18,13 +18,14 @@
       "affiliations": []
     }
   ],
-  "description": "<p>We prove true exponential parallel repetition for classical multiplayer games via an elementary hidden-vertex complete-grid and diagonal answer-collision method. On the seven-triple ternary slice <i>S</i><sub>7</sub> = {(<i>x</i>, <i>y</i>, <i>z</i>) &isin; {0, 1, 2}<sup>3</sup> : <i>x</i> + <i>y</i> + <i>z</i> = 3}, every imperfect fixed-answer game under any strictly positive law &mu; satisfies val<sub>&mu;</sub>(<i>G</i><sup>&otimes;<i>n</i></sup>) &le; (1 &minus; &lambda; + &lambda;<i>r</i><sub><i>k</i><sub>0</sub></sub>)<sup><i>n</i></sup> &le; exp(&minus;<i>c</i>&lambda;<i>n</i>/<i>k</i><sub>0</sub><sup>2</sup>) for every <i>n</i> &ge; 1, where <i>k</i><sub>0</sub> counts accepting central answer triples.</p><p>For general finite incidence hypergraphs and product latent factorizations &Phi;, we give an exact if-and-only-if characterization of full-diagonal complete grids via a single finite canonical relation <i>C</i><sub>&Phi;</sub> and its local-section condition, together with a multi-fiber collision-class rate of order (1 + max<sub><i>t</i></sub> <i>K</i><sub><i>t</i></sub>)<sup>&minus;(<i>m</i>&minus;1)</sup> covering connected binary-vertex graphs, collapsed- and partitioned-diagonal hypergraphs, and right-Sidon coboundaries in arbitrary (including non-abelian) groups. A conditional-copy transfer extends exponential and polynomial repetition to playerwise products <i>S</i> &times; <i>T</i> with arbitrary coupled predicates, including every fixed power <i>S</i><sub>7</sub><sup><i>r</i></sup>. We also classify independent-vertex models of full integer slices <i>P</i><sub><i>m</i>,<i>c</i></sub>, extend Behrend growing-answer lower bounds to every nondegenerate slice, exhibit an arc-consistent 18/19 incidence-parity game on <i>P</i><sub>5,6</sub> defeating both <i>C</i><sub>&Phi;</sub> and all fixed exposed-difference graphs, and establish domain-pruning and connected-pair flag-synchronization exponential criteria.</p>",
+  "description": "<p>We study quantitative exponential parallel repetition bounds obtained by sampling hidden-vertex grids of plays and conditioning on column transcripts. For any finite classical three-player game on the seven-triple slice <i>S</i><sub>7</sub> = {(<i>x</i>, <i>y</i>, <i>z</i>) &isin; {0, 1, 2}<sup>3</sup> : <i>x</i> + <i>y</i> + <i>z</i> = 3} under a strictly positive law &mu;, if no strategy wins every triple and <i>K</i> &ge; 1 answer triples are accepted at (1, 1, 1), then the probability of winning all <i>n</i> repetitions is at most exp(&minus;<i>c</i><sub>&mu;</sub><i>n</i>/<i>K</i><sup>2</sup>), uniformly in all off-center answer sizes. For connected binary-vertex graphs on <i>m</i> &ge; 2 vertices the same argument gives exponent order at least <i>K</i><sup>1&minus;<i>m</i></sup>; we prove that this power is optimal for the full-diagonal test on every connected simple graph other than a star, whereas stars admit a bound independent of <i>K</i>.</p><p>For a fixed product presentation, a single finite relation <i>C</i><sub>&Phi;</sub> characterizes the predicates detected by full-diagonal grids. Allowing arbitrary presentations and column statistics, we completely classify the two-player supports on which a single column test detects every imperfect game: after simultaneously deleting all universal vertices on both sides, every remaining component must be complete bipartite or an isolated vertex. The obstruction uses an incidence-parity constraint and extends to any pair projection in multiplayer games. For three players we prove that, among all nondegenerate full integer-sum slices on three copies of an interval, only <i>S</i><sub>7</sub> admits such tests for all imperfect games. Conditional-copy sampling transfers exponential and polynomial bounds to playerwise products <i>S</i> &times; <i>T</i> even when no single test works on the product, yielding explicit bounds for <i>S</i><sub>7</sub><sup>2</sup> and for products with the eight-cycle factor. We also establish local domain-pruning and connected-pair flag-agreement exponential criteria.</p>",
   "keywords": [
     "parallel repetition",
     "classical multiplayer games",
     "hidden vertex grids",
     "Sidon sets",
     "hypergraph coboundaries",
-    "integer slices"
+    "integer slices",
+    "Tseitin parity"
   ]
 }

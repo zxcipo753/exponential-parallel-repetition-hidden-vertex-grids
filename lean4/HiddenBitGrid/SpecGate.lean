@@ -3,7 +3,7 @@ import HiddenBitGrid.SidonTheorem
 namespace HiddenBitGrid.SpecGate
 
 /-!
-# Independent `rfl` SpecGate and Non-Vacuity Witnesses for `HiddenBitGrid`
+# Type and rate checks with examples for `HiddenBitGrid`
 
 1. Checks exact type ascription for every headline Lean 4 theorem:
    - `jensen_grid_general` (uniform common-side heterogeneous complete-grid inequality)
@@ -11,7 +11,7 @@ namespace HiddenBitGrid.SpecGate
    - `multifiber_diagonal_bound` (non-vacuous multi-fiber collision-class bound)
    - `s7_exponential_parallel_repetition` & `s7_uniform_exponential_parallel_repetition`
      (end-to-end rational exponential parallel repetition on `S7 = {x + y + z = 3}` with
-     sharp `Ω(λ n / K^2)` rate where `K = k1 * k2 * k3`)
+     `Ω(λ n / K^2)` rate where `K = k1 * k2 * k3`)
    - `sidon_exponential_parallel_repetition` (end-to-end rational exponential parallel
      repetition for every collapsed-diagonal triangle model of size `d ≥ 2`)
 2. Exhibits explicit `rfl` rate-formula equalities for `s7NuRate` and `sidonNuRate`.
@@ -109,7 +109,7 @@ theorem rfl_sidonNuRate (d K : Nat) :
 /-! ### Concrete positive-length non-vacuity instantiations -/
 
 /-- Non-vacuity witness #1: concrete positive-length (`L = 6, n = 1`) application of the
-repaired `gate_multifiber_diagonal_bound` on `triEnum`/`s7Enum`/`triMap`, bounding a genuine
+theorem `gate_multifiber_diagonal_bound` on `triEnum`/`s7Enum`/`triMap`, bounding a genuine
 event (avoiding seeing both `000` and `111` at coordinate `0`) strictly below `1`. -/
 theorem nonvacuity_multifiber_positive_length :
     ((triEnum.words 6).words 1).avg

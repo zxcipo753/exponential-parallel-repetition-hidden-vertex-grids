@@ -8,7 +8,7 @@ namespace HiddenBitGrid
 Provides:
 1. Exact `finProd` over `Fin n` and product-word summation identities.
 2. Bernoulli's inequality in `Rat` and exact rational root extraction (`rat_root_bound`).
-3. General conditional-transcript column factorization (Pass 3B, Theorem 1).
+3. General conditional-transcript column factorization.
 4. Exact measure-thinning inequality (`thinning_bound`) for arbitrary positive rational laws.
 -/
 
@@ -239,7 +239,7 @@ theorem rat_root_bound {δ ρ : Rat} {M n : Nat}
     have hpow := pow_strict_mono hrn0 hlt M hM
     grind
 
-/-! ### Pass 3B Theorem 1: General Conditional-Transcript Column Factorization -/
+/-! ### General Conditional-Transcript Column Factorization -/
 
 /-- If `W : Word Ω n → Prop` is a grid-winning event on `n` independent columns drawn from
 `col : Enum Ω`, `B : Ω → β` is a finite column statistic (with `bsEnum : Enum β`), and for

@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "Please cite the preprint using the preferred citation below."
 title: "Exponential Parallel Repetition from Hidden Vertex Grids"
 type: software
-version: "1.0.0"
-date-released: 2026-12-11
+version: "2.0.0"
+date-released: 2026-12-14
 authors:
   - family-names: Wu
     given-names: Peiwei
@@ -25,6 +25,7 @@ keywords:
   - Sidon sets
   - hypergraph coboundaries
   - integer slices
+  - Tseitin parity
   - Lean 4
 preferred-citation:
   type: unpublished
@@ -39,6 +40,6 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0009-2486-2485"
   year: 2026
   month: 12
-  date-published: 2026-12-11
+  date-published: 2026-12-14
   notes: "Preprint."
   license: CC-BY-4.0

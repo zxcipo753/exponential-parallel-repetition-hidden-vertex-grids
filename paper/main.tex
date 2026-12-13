@@ -1,423 +1,1298 @@
 \documentclass[11pt]{article}
-
-\usepackage[margin=1in]{geometry}
+\usepackage[hmargin=1in,vmargin=.88in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{enumitem}
-\usepackage{microtype}
+\usepackage{enumitem,microtype}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
 \usepackage[hidelinks]{hyperref}
-
 \hypersetup{
-  pdftitle={Exponential Parallel Repetition from Hidden Vertex Grids},
-  pdfauthor={Peiwei Wu and Qian Peng},
-  pdfsubject={Classical multiplayer parallel repetition}
+ pdftitle={Exponential Parallel Repetition from Hidden Vertex Grids},
+ pdfauthor={Peiwei Wu and Qian Peng},
+ pdfsubject={Classical multiplayer games, quantitative bounds and limits of grid tests}
 }
-
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
-\newtheorem{example}[theorem]{Example}
-\theoremstyle{remark}
-\newtheorem{remark}[theorem]{Remark}
-
-\newcommand{\E}{\mathbb{E}}
-\newcommand{\Prb}{\mathbb{P}}
-\newcommand{\Z}{\mathbb{Z}}
-\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
 \newcommand{\val}{\operatorname{val}}
 \newcommand{\proj}{\operatorname{proj}}
-\newcommand{\Unif}{\operatorname{Unif}}
 \newcommand{\Bin}{\operatorname{Bin}}
-
+\newcommand{\di}{\mathsf D}
+\newcommand{\mix}{\mathsf M}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=2pt,topsep=4pt}
 \title{Exponential Parallel Repetition from Hidden Vertex Grids}
 \author{Peiwei Wu \and Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
-\date{December 11, 2026}
+\date{14 December 2026}
 
 \begin{document}
 \maketitle
-
 \begin{abstract}
-We introduce an elementary hidden-vertex grid method that proves true exponential parallel repetition for a broad class of classical multiplayer games whose question supports lie outside the reach of pairwise-independent and finite-group techniques. The prototype is the seven-triple ternary support $S_7=\{(x,y,z)\in\{0,1,2\}^3 : x+y+z=3\}$, which has connected pair projections and an integer embedding $x+y+z=3$ into $\Z$, where previous general bounds were inverse iterated-logarithmic and growing answer alphabets admit Behrend lower bounds of order $\exp(-O(\sqrt{\log n}))$. Using independent fair latent bits on the vertices of a triangle, a complete tripartite grid inequality, and answer-tag collisions at hidden central bits, we prove that every imperfect fixed-answer game on $S_7$ satisfies $\val_\mu(G^{\otimes n})\le \exp(-c\lambda n / k_0^2)$ for every $n\ge 1$ and every positive law $\mu$, where $k_0$ is the number of accepting central answer triples and $\lambda=\min_t \mu(t)/\nu(t)$.
+Consider a finite classical three-player game with positive law $\mu$ on the seven triples in
+$\{0,1,2\}^3$ with sum three. If no strategy wins every triple and
+$K\ge1$ answer triples are accepted at $(1,1,1)$, the probability of
+winning all $n$ repetitions is at most $\exp(-c_\mu n/K^2)$.
+The bound is uniform in all other answer sizes. We prove it by sampling
+a grid of plays and keeping a bit hidden at each central diagonal entry.
+For connected graphs with $m\ge2$ binary vertices the same argument gives
+an exponent of order at least $K^{1-m}$. We construct games showing
+that this power is optimal for the full-diagonal test on every connected
+simple graph other than a star. Stars admit a bound independent of $K$.
 
-In full generality, for any finite incidence hypergraph and product latent factorization $\Phi$, we characterize exactly when full-diagonal complete grids yield exponential repetition: for a fixed game, iff the pullback to one explicit finite canonical relation $C_\Phi$ is imperfect; uniformly over all imperfect finite-answer predicates, iff the coarse projection $\pi\colon C_\Phi\to S$ admits a local section. Counting all collision classes yields an exponential rate of order $(1+\max_t K_t)^{-(m-1)}$ across arbitrary arities, covering all connected binary-vertex graphs ($2^{|V|}-1$ questions), collapsed- and partitioned-diagonal hypergraphs, and coboundaries of finite right-Sidon sets in arbitrary (possibly non-abelian) groups. A conditional-copy transfer extends exponential (and polynomial) repetition from any core support $S$ to playerwise products $S\times T$ with arbitrary coupled predicates, including every fixed power $S_7^r$. Conversely, we classify independent-vertex presentations of full integer slices $P_{m,c}$, extend the growing-answer Behrend lower bound to every nondegenerate slice, and exhibit an explicit arc-consistent full-support incidence-parity game on the 19-question slice $P_{5,6}$ that defeats both the all-fiber diagonal lift and every fixed exposed-difference graph. Core end-to-end game theorems on $S_7$ and collapsed-diagonal triangles, together with the uniform grid and multi-fiber counting lemmas, are formalized in zero-Mathlib Lean~4 and independently checked by \texttt{leanchecker}, \texttt{leanchecker-paranoid}, and \texttt{nanoda}.
+For a fixed product presentation, one finite relation characterizes
+the predicates detected by full-diagonal grids. Allowing arbitrary
+presentations and column statistics, we characterize the two-player
+supports on which the test detects every imperfect game. The obstruction
+uses an even-parity constraint on the questions incident to each letter.
+For three players we show that, among all nondegenerate full
+integer-sum slices on three copies of an interval, only the seven-question
+slice admits such tests for all imperfect games. Conditional sampling
+transfers bounds to products even when a single test fails on the product.
 \end{abstract}
 
 \section{Introduction}
 
-In an $n$-fold parallel repetition $G^{\otimes n}$ of a classical $k$-player game $G$, a referee samples $n$ independent question tuples from a finite support $S\subseteq\prod_{j=1}^k X_j$ according to a law $\mu$, sends player $j$ its entire length-$n$ word, and accepts if all $n$ coordinate tests pass. Determining the decay rate of $\val_\mu(G^{\otimes n})$ when $\val_\mu(G)<1$ is a central problem in complexity theory. Recent progress has established exponential decay for the binary GHZ game~\cite{BKM26}, stretched-exponential decay $\exp(-n^{c_k})$ for all finite-group product supports~\cite{LLM26,WP-group}, and polynomial decay $n^{-c_G}$ for binary-input three-player games~\cite{GMRZ22}, finite Latin squares~\cite{WP-latin}, and multiplayer supports admitting a positive $(k-1)$-wise independent law~\cite{WP-idm}. On general pairwise-connected three-player supports, however, the strongest general bound remains inverse iterated-logarithmic, $1/\log^{(C)} n$~\cite{BBKLMM26}.
+In parallel repetition each player sees an entire word of questions
+before answering any of them. How much can the players gain from this
+freedom? Write $v_\mu(G,n)=\val_\mu(G^{\otimes n})$ for the maximum
+probability of passing all $n$ tests, with independent question tuples
+of law $\mu$. A game is \emph{imperfect} if no one-round strategy wins
+on its entire support.
 
-The minimal benchmark separating these regimes is the seven-triple ternary integer-sum slice
+Exponential decay for every imperfect finite classical game now follows
+from general multiplayer repetition theorems
+\cite[Theorem~1.2]{Gem} and \cite[Theorem~1.1]{BM}.
+The quantitative issue is which features of the game determine the
+exponent. The first of these results gives linear dependence on the
+one-round gap, with a tower-type bound on the reciprocal coefficient
+in terms of support and answer sizes \cite[\S5.1]{Gem}.
+The second uses a finite sequence of doublings and a Hales--Jewett
+argument to synchronize answers \cite[Theorem~4.5]{BM}.
+See also Mittal's exposition \cite[Theorem~1.1]{Mit26}.
+Here we obtain polynomial dependence on a local answer count for a
+class of supports and determine the limits of the sampling argument
+that gives it.
+
+\subsection{A single question controls the rate}
+
+Consider the support
 \[
-S_7 = \{(x,y,z)\in\{0,1,2\}^3 : x+y+z=3\}
-    = \{(1,1,1)\}\cup\{\text{the six permutations of }(0,1,2)\}.
+ S_7=\{(x,y,z)\in\{0,1,2\}^3:x+y+z=3\}
+ =\{o\}\cup\{\text{permutations of }(0,1,2)\},\qquad o=(1,1,1).
 \]
-Every two-player projection of $S_7$ is connected, its universal additive embedding is into $(\Z,+)$, and it admits no nondegenerate pairwise-independent distribution because $\operatorname{Var}(X+Y+Z)=0$ forces every pairwise-independent law on $S_7$ to be a point mass. Moreover, when answer alphabets are allowed to grow with $n$, Behrend-type constructions yield games $H_n$ on $S_7$ with $\val_{\Unif}(H_n)\le 6/7$ and $\val_{\Unif}(H_n^{\otimes n})\ge \exp(-C\sqrt{\log n})$~\cite{HHR16,Mittal25,WP-idm}. Any polynomial or exponential bound on $S_7$ must therefore depend genuinely on the answer alphabet size.
+Its pair projections are connected, so the earlier inverse iterated
+logarithm bound of Bhangale et al.\ applies \cite[Theorem~1.4]{BB}.
+Pairwise independence would force the three variances to sum to zero.
+There is also a restriction on possible quantitative bounds. With
+growing answers one can keep the uniform one-round value at most $6/7$
+and still win $n$ repetitions with probability at least $\exp(-O(\sqrt{\log n}))$
+\cite[Theorem~3]{WP}. We extend this construction to all nondegenerate
+integer slices in Section~\ref{sec:slices}.
 
-\subsection{Main results and proof idea}
-
-Why does the naive approach fail on $S_7$? On $S_7$ the natural latent model draws three independent fair bits $U,V,W\in\{0,1\}$ and sets $(X,Y,Z)=(1+U-V,1+V-W,1+W-U)$. Simply exposing the latent bits $(U,V,W)$ to the players destroys the one-round gap: an explicit endpoint-certificate game has value $4/7$ on uniform $S_7$ yet value $1$ once the vertex bits are revealed. Even conditioning on exact coordinate sums reveals the target at length two when all three centered totals vanish. The key observation of this paper is that one never reveals the latent bits to the players. Instead, we duplicate each vertex word $L$ times to form an $L\times L\times L$ tripartite grid of plays, condition only on the $L$ independent \emph{diagonal} coarse transcripts, and look for two central diagonal plays that produce the same answer triple at a target coordinate. Conditional on all diagonal coarse transcripts, the shared hidden bit $U=V=W\in\{0,1\}$ at every central cell remains an independent fair coin flip across both plays and coordinates. Whenever two matched diagonal plays carry opposite hidden bits, the eight plays in their $2\times 2\times 2$ subgrid realize all seven questions of $S_7$, and equality of the central answer tags stitches their responses into a single legal one-round winning table---even though the two diagonal input words may differ at every other coordinate.
-
-This elementary mechanism yields true exponential decay for every $n\ge 1$ and extends far beyond $S_7$.
-
-\begin{theorem}[Seven-question exponential repetition]\label{thm:s7}
-Let $G$ be any classical three-player game on $S_7$ with finite nonempty answer sets $\Gamma_1,\Gamma_2,\Gamma_3$ and $\val_\mu(G)<1$ under a strictly positive law $\mu$ on $S_7$. Let $\nu$ assign mass $1/4$ to $(1,1,1)$ and $1/8$ to each of the six permutations of $(0,1,2)$, set $\lambda=\min_{t\in S_7}\mu(t)/\nu(t)\in(0,1]$, and let $k_0$ be the number of accepting answer triples at $(1,1,1)$ (with $K=|\Gamma_1||\Gamma_2||\Gamma_3|\ge k_0$). If $k_0=0$, then $\val_\mu(G^{\otimes n})\le (1-\mu(1,1,1))^n$. If $k_0\ge 1$, then for every $n\ge 1$,
-\[
-\val_\mu(G^{\otimes n})
-\le \bigl(1 - \lambda + \lambda r_{k_0}\bigr)^n,
-\qquad
-r_{k_0} = \Bigl(\frac{117649}{131072}\Bigr)^{1/(216 k_0^2)}
-\le 1 - \frac{13423/131072}{216 k_0^2} < 1,
-\]
-and consequently $\val_\mu(G^{\otimes n})\le \exp(-c\lambda n / k_0^2)$ for an absolute constant $c>0$ (for example $c = 13423/(131072\cdot 216) > 4.7\times 10^{-4}$). In particular, off-center answer alphabets may grow arbitrarily without affecting the bound when $k_0$ stays bounded.
-\end{theorem}
-
-We next cast the mechanism in full generality for an arbitrary $k$-player support $S=\Phi(H)$ realized by a product latent factorization $\Phi=(\phi_1,\dots,\phi_k)\colon H=\prod_{v=1}^m D_v\to S$, where player $j$ observes $\phi_j(h|_{E_j})$ on an arbitrary hyperedge $E_j\subseteq [m]$.
-
-\begin{itemize}[leftmargin=1.8em]
-\item \textbf{Finite conditional-transcript test (Theorem~\ref{thm:cond-test}).} For any finite column statistic $B$ and designated slots whose letters are functions of $B$, $v_\nu(G,n)^M\le q^n$ for all $n\ge 1$, with $q<1$ iff a single finite fiber $b$ has feasibility probability $q_b<1$ (equivalently, an explicit finite pullback $\pi_b^* G$ on $R_b$ is imperfect).
-\item \textbf{Exact characterization for full-diagonal grids (Theorem~\ref{thm:canonical-iff}).} Allowing the grid side lengths to grow with the answer alphabets, full-diagonal transcript grids yield a strict exponential bound for a fixed game $G$ \emph{if and only if} the pullback $\pi^*G$ to one explicit finite canonical relation $C_\Phi$ is imperfect. Uniformly over all imperfect finite-answer games on $S$, this holds \emph{if and only if} $\pi\colon C_\Phi\to S$ admits a local section.
-\item \textbf{Multi-fiber collision-class rate and algebraic/graphical families (Theorem~\ref{thm:multifiber} and Section~\ref{sec:apps}).} Accounting for all collision classes across any subset $H_0\subseteq H$ of diagonal rows yields $v_\mu(G,n)\le \exp[-c_{\mu,\Phi,H_0}n/(1+\max_t K_t)^{m-1}]$. This yields exponential repetition for all connected binary-vertex graphs ($2^{|V|}-1$ questions), collapsed- and partitioned-diagonal hypergraphs of arbitrary arity, coboundaries of finite right-Sidon sets in arbitrary (including non-abelian) groups, and countable atomic positive laws on infinite Sidon images.
-\item \textbf{Product closure for coupled predicates (Theorem~\ref{thm:product}).} Any factor $T$ passing the finite conditional-transcript test transfers exponential (respectively, polynomial) repetition from any core support $S$ to the playerwise product $S\times T$ for arbitrary coupled predicates and arbitrary positive laws---giving exponential repetition on every fixed power $S_7^r$ and on products with the 16-question cycle factor.
-\item \textbf{Sharp boundaries on wider integer slices and general predicate criteria (Sections~\ref{sec:slices}--\ref{sec:criteria}).} We prove that a nondegenerate full slice $P_{m,c}=\{(x,y,z)\in\{0,\dots,m-1\}^3 : x+y+z=c\}$ admits a three-vertex independent presentation iff $m=2d+1$ and $c=3d$, extend the growing-answer $\exp(-C\sqrt{\log n})$ Behrend lower bound to every nondegenerate $P_{m,c}$ (Theorem~\ref{thm:behrend}), characterize fixed exposed-difference graphs via a finite port relation $D_d$ (Theorem~\ref{thm:wd} and Proposition~\ref{prop:port-iff}), and construct an explicit arc-consistent full-support-only incidence-parity game on the 19-question slice $P_{5,6}$ (value $18/19$) that admits perfect strategies on \emph{both} $C_\Phi$ and $D_2$. Finally, Propositions~\ref{prop:pruning} and~\ref{prop:shared-flag} give two general predicate-specific exponential criteria (iterated local domain pruning and connected-pair flag synchronization).
-\end{itemize}
-
-\begin{table}[t]
-\centering
-\small
-\begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{7.6cm} @{}}
-\toprule
-Result & Verification level & Exact scope and boundary \\
-\midrule
-Theorem~\ref{thm:s7} on $S_7$ (with $K=\prod_j|\Gamma_j|$) & Lean~4 + triple kernel (\texttt{nanoda}, 5,372 decls) & End-to-end rational bound $(1-\lambda+\lambda r_K)^n$, $r_K=1-\frac{13423/131072}{216 K^2}<1$, arbitrary positive rational $\mu$ and $n\ge 1$, plus non-vacuity witness of win probability $6/7$. \\
-Collapsed-diagonal triangles ($d\ge 2$) & Lean~4 + triple kernel (\texttt{nanoda}) & End-to-end rational bound $(1-\lambda+\lambda r_{d,K})^n$ with $r_{d,K}<1$ at explicit $L=d^K(d^3-1)$, arbitrary positive rational $\mu$ and $n\ge 1$, plus non-vacuity witness. \\
-Uniform common-side grid, conditional column, and multi-fiber counting lemmas & Lean~4 + triple kernel (\texttt{nanoda}) & Machine-checked uniform-law lemmas (\texttt{jensen\_grid\_general}, \texttt{conditional\_transcript\_word\_bound}, \texttt{multifiber\_diagonal\_bound}) plus positive-length instantiation. \\
-Theorems~\ref{thm:cond-test}--\ref{thm:product}, \ref{thm:behrend}, \ref{thm:wd}, Props.~\ref{prop:slice-boundary}, \ref{prop:port-iff}--\ref{prop:shared-flag}, $k_0$-sharpening & Prose proof + standalone Python checks & Full unequal-side/non-uniform hypergraphs, canonical-relation iff, $O_d(K)$ optimal length, product closure, $P_{m,c}$ obstructions, and predicate criteria; Python scripts verify all finite certificates (including $13/19$ optimum and decoded parity-table replay). \\
-\bottomrule
-\end{tabular}
-\caption{Exact boundary between zero-Mathlib Lean~4 triple-kernel machine-checked results and prose/Python-verified results.}
-\label{tab:scope}
-\end{table}
-
-\section{Games, projections, thinning, and the complete-grid inequality}\label{sec:prelim}
-
-Let $S\subseteq\prod_{j=1}^k X_j$ be a finite support, where each $X_j$ consists only of active letters appearing in $S$. A classical $k$-player game $G$ specifies finite nonempty answer sets $A_1,\dots,A_k$, an acceptance predicate $V(t)\subseteq\prod_{j=1}^k A_j$ for each $t\in S$, and a law $\mu$ on $S$. At repetition length $n\ge 1$, a deterministic strategy consists of $k$ whole-word maps $s_j\colon X_j^n\to A_j^n$; all $n$ coordinate tests must pass. Write $v_\mu(G,n)=\val_\mu(G^{\otimes n})$ for the maximum winning probability over deterministic strategies (with $v_\mu(G,0)=1$); fixing private and shared random tapes gives the same value for randomized classical strategies. For a strictly positive law $\mu$ on $S$, imperfection ($v_\mu(G,1)<1$) is equivalent to the absence of a deterministic one-round table $(a_1,\dots,a_k)\in\prod_j A_j^{X_j}$ winning at every $t\in S$.
-
-A \emph{local homomorphism} $\pi\colon R\to S$ is a tuple of unary maps $(\pi_1,\dots,\pi_k)$ carrying $R$ into $S$. The pullback game $\pi^*G$ on $R$ has acceptance set $V(\pi r)$ at $r\in R$. A \emph{local section} is a local homomorphism $s\colon S\to R$ with $\pi\circ s=\mathrm{id}_S$. Two elementary facts are used throughout.
-
-\newpage
-\begin{lemma}[Pullback and thinning]\label{lem:pullback-thinning}
-\leavevmode
-\begin{enumerate}[label=(\alph*),leftmargin=1.8em]
-\item For any local homomorphism $\pi\colon R\to S$ and law $\sigma$ on $R$, $v_{\pi_*\sigma}(G,n)\le v_\sigma(\pi^*G,n)$. Moreover, $\pi^*G$ is imperfect for every imperfect finite-answer game $G$ on $S$ if and only if $\pi$ admits a local section.
-\item If two probability laws $\mu,\nu$ on $S$ satisfy $\mu(t)\ge\lambda\nu(t)$ for all $t\in S$ with $0<\lambda\le 1$, then for every $n\ge 0$,
-\begin{equation}\label{eq:thinning}
-v_\mu(G,n)\le \E\bigl[v_\nu(G,N)\bigr], \qquad N\sim\Bin(n,\lambda).
+\begin{theorem}[Seven questions]\label{thm:s7}
+Let $G$ be imperfect on $S_7$ and let $\mu$ be positive there. Put
+$\nu(o)=1/4$, $\nu(t)=1/8$ for $t\ne o$, and
+$\lambda=\min_{t\in S_7}\mu(t)/\nu(t)$. Let $K$ count the accepting
+answer triples at $o$. If $K=0$, then $v_\mu(G,n)\le(1-\mu(o))^n$.
+If $K\ge1$, then for all $n\ge1$,
+\begin{equation}\label{eq:seven}
+ v_\mu(G,n)\le (1-\lambda+\lambda r_K)^n
+ \le \exp\left(-\frac{13423}{131072\cdot216}\frac{\lambda n}{K^2}\right),
+ \qquad r_K=\left(\frac{117649}{131072}\right)^{1/(216K^2)}.
 \end{equation}
-In particular, if $v_\nu(G,m)\le r^m$ for all $m\ge 0$, then $v_\mu(G,n)\le (1-\lambda+\lambda r)^n$. The same holds when $\nu$ is supported on an imperfect sub-support $S'\subseteq S$ with $\lambda=\min_{\nu(t)>0}\mu(t)/\nu(t)$.
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-(a) Composing any $n$-round strategy for $G$ coordinatewise with $\pi$ yields a strategy for $\pi^*G$ of the same winning probability under $\sigma$. A local section pulls any perfect table on $R$ back to a perfect table on $S$. Conversely, define the finite-answer game on $S$ asking each player for a local letter of $R$ and accepting a reply tuple $r$ iff $r\in R$ and $\pi(r)=t$. Identity reporting solves its pullback on $R$, whereas a perfect table on $S$ is precisely a local section.
-
-(b) For $\lambda=1$, $\mu=\nu$. For $\lambda<1$, write $\mu=\lambda\nu+(1-\lambda)\eta$ with $\eta=(\mu-\lambda\nu)/(1-\lambda)$. Sample $n$ independent $\operatorname{Bernoulli}(\lambda)$ indicators; on the $\eta$-coordinates sample and fix all questions. Conditional on these choices, the remaining $N\sim\Bin(n,\lambda)$ coordinates are i.i.d.\ $\nu$, and each player can insert its own fixed $\eta$-letters into its whole-word map to obtain a legal $N$-round strategy for $G^{\otimes N}$ under $\nu$. Winning all $n$ coordinates implies winning the $N$ live coordinates.
-\end{proof}
-
-Now let $H=\prod_{v=1}^m D_v$ carry a strictly positive product law $\rho=\bigotimes_{v=1}^m\rho_v$, and let each player $j\in[k]$ observe $\phi_j(h|_{E_j})$ for a fixed subset $E_j\subseteq[m]$ (an empty $E_j$ has a single empty slot). Set $\Phi=(\phi_1,\dots,\phi_k)$, $S=\Phi(H)$, and $\nu=\Phi_*\rho$. For integers $L_1,\dots,L_m\ge 1$, draw $L_v$ independent words of length $n$ with law $\rho_v^{\otimes n}$ at each vertex $v$, independently across vertices. Index a play by $p\in\prod_{v=1}^m[L_v]$; player $j$ sees a whole length-$n$ word determined solely by its \emph{slot} $p|_{E_j}$. Set $M=\prod_{v=1}^m L_v$.
-
-\begin{lemma}[Complete-grid inequality]\label{lem:grid}
-Let $D\colon \prod_{v=1}^m D_v^n\to\{0,1\}$ have expectation $\delta$ under $\rho^{\otimes n}$. Then the probability that $D=1$ simultaneously on all $M$ plays of the complete grid is at least $\delta^M$.
-\end{lemma}
-
-\begin{proof}
-Duplicate one vertex at a time. Let $F_r$ be the indicator that all plays on the first $r$ duplicated arrays and a single copy of vertices $r+1,\dots,m$ satisfy $D=1$. Conditional on all other arrays, drawing $L_r$ independent copies of vertex $r$'s word yields $\E[F_r]=\E[\,(\E_{U_r}[F_{r-1}])^{L_r}\,]\ge (\E[F_{r-1}])^{L_r}$ by Jensen's inequality for $x\mapsto x^{L_r}$ on $[0,\infty)$. Iterating over $r=1,\dots,m$ gives $\delta^{\prod_v L_v}=\delta^M$.
-\end{proof}
-
-\section{Conditional-transcript tests and the canonical relation}\label{sec:canonical}
-
-Let $\Omega=\prod_{v=1}^m D_v^{L_v}$ be the space of one grid column with its product law. Choose a finite column statistic $B(\omega)$ and a set of \emph{designated slots} for each player such that at every designated slot the local coarse letter is a function of $B(\omega)$ on all of $\Omega$. Consequently, $B^n=(B(\omega_1),\dots,B(\omega_n))$ determines the entire length-$n$ input word at every designated slot.
-
-For each value $b$ of $B$ and each assignment $a$ of answers to all designated slots, call a column completion $\omega\in B^{-1}(b)$ \emph{feasible for $a$} if $a$ extends to one answer per local slot of $\omega$ making every play in that column win $G$. Define
-\[
-q_b = \max_a \Prb[\omega\text{ is feasible for }a \mid B(\omega)=b],
-\qquad
-q = \sum_b \Prb[B=b]\, q_b.
-\]
-
-\begin{theorem}[Conditional-transcript test]\label{thm:cond-test}
-For every $n\ge 1$, $v_\nu(G,n)^M\le q^n$. Moreover, $q<1$ if and only if some positive-probability transcript $b$ satisfies $q_b<1$.
 \end{theorem}
 
-\begin{proof}
-Fix a deterministic strategy of value $\delta$ under $\nu^{\otimes n}$, and let $\mathcal{W}$ be the event that all $M$ plays of the grid win all $n$ coordinates. By Lemma~\ref{lem:grid}, $\delta^M\le \Prb(\mathcal{W})$. Condition on the full transcript sequence $B^n$. Because each designated slot's entire input word is determined by $B^n$, the strategy's designated answers at every coordinate $i\in[n]$ are fixed by $B^n$. For $\mathcal{W}$ to hold, every hidden column $\omega_i$ must be feasible for coordinate $i$'s designated answers. Conditional on $B^n$, the columns $\omega_1,\dots,\omega_n$ are independent, even though coordinate $i$'s designated answers may depend on the entire word $B^n$. Hence $\Prb(\mathcal{W}\mid B^n)\le \prod_{i=1}^n q_{B_i}$. Taking expectations over the i.i.d.\ coordinates $B_i$ yields $\delta^M\le \Prb(\mathcal{W})\le q^n$. Since $\Omega$ is finite and $\rho$ is positive, $q<1$ iff $q_b<1$ for some positive-probability $b$.
-\end{proof}
+In particular the off-center answer sets can grow arbitrarily with $n$.
+For the uniform question law, $\lambda=4/7$.
 
-Each fiber $B^{-1}(b)$ defines an equivalent finite relation $R_b$: take one copy of the grid for each $\omega\in B^{-1}(b)$, identify occurrences of each designated slot across all copies, keep all other slots tagged by their copy $\omega$, and include every play of every copy. The coarse projection $\pi_b\colon R_b\to S$ is well-defined on designated slots, and $q_b=1$ iff $\pi_b^*G$ is perfect. By Lemma~\ref{lem:pullback-thinning}(a), a fixed diagram and fiber $b$ work uniformly for all imperfect predicates on $S$ iff $\pi_b$ admits a local section.
+To see where the center enters, take independent fair bits $U,V,W$ and set
+\[
+ (X,Y,Z)=(1+U-V,\,1+V-W,\,1+W-U).
+\]
+Each off-center letter $0$ or $2$ identifies the ordered pair of bits
+that produced it. The letter $1$ conceals which of $00$ and $11$ occurred.
+Revealing the endpoints can change the value. For example, ask each
+player to report its ordered pair, with all three reports required to
+come from one preimage of the question. On the coarse support, fixing
+each player's reply to $1$ wins at most one of its two off-center tests
+with that letter. Choosing $00$ for all three wins these three tests
+and the center, giving value $4/7$ under the uniform law. With endpoints
+revealed the value is one.
 
-Allowing the grid size $L$ to depend on the game's finite answer alphabets is strictly stronger. To characterize full-diagonal conditioning exactly, define one finite \emph{canonical relation} $C_\Phi$ using elements of $H$ themselves as row names: independently choose a row name $h_v\in H$ at each vertex $v\in[m]$, realize the actual vertex assignment $h_*(v)=(h_v)_v$, and give player $j$ the refined local letter
-\begin{itemize}[leftmargin=1.8em]
-\item $(\mathrm{diagonal},\Phi(h))$ if $h_v=h$ for all $v\in E_j$ (and $E_j\neq\emptyset$),
-\item $(\mathrm{mixed},(h_v)_{v\in E_j})$ if the selected names on $E_j$ are not all equal,
-\item the single empty symbol if $E_j=\emptyset$.
-\end{itemize}
-Let $\pi\colon C_\Phi\to S$ read the actual coarse letter $\phi_j(h_*|_{E_j})$.
+We sample many independent rows of three bit words and test every way
+of taking one word from each column of the array. On the diagonal,
+conditioning on the coarse words fixes all the players' replies. At a
+central entry the common bit is still a fair coin. Two such entries
+with equal answer triples and opposite bits give eight plays that
+decode to a winning one-round table. The exponent in
+\eqref{eq:seven} comes from counting all the ways to avoid this
+event. Theorem~\ref{thm:sharp} shows that even optimizing the side
+lengths of this test cannot improve the power of $K$ in general.
 
-\begin{theorem}[Exact full-diagonal characterization]\label{thm:canonical-iff}
-Fix a game $G$ on $S=\Phi(H)$. The following are equivalent (with only the common diagonal indices $1,\dots,\min_v L_v$ exposed and designated when side lengths $L_v$ are unequal):
-\begin{enumerate}[label=(\arabic*),leftmargin=2em]
-\item Some finite complete grid with side lengths $(L_1,\dots,L_m)$ gives $q<1$ in Theorem~\ref{thm:cond-test} when $B(\omega)$ is the list of full coarse questions on its common diagonal rows and the designated slots are the corresponding diagonal slots.
-\item The finite pullback game $\pi^*G$ on $C_\Phi$ is imperfect.
-\end{enumerate}
-Consequently, full-diagonal complete grids yield exponential repetition for every imperfect finite-answer game on $S$ if and only if $\pi\colon C_\Phi\to S$ admits a local section.
+\subsection{Which games can a grid detect?}
+
+The complete-grid inequality is an iterated Jensen inequality.
+It is related to the same-set hitting argument of H\k{a}z\l{}a,
+Holenstein and Rao \cite[Lemmas~6.12--6.13]{HHR}.
+We apply it to independent latent variables. In a single test we fix
+some local slots, record a column statistic determining their letters,
+and ask whether one choice of replies at those slots extends to all
+completions of the column. The precise test is in Section~\ref{sec:grid}.
+Call a support \emph{grid-certifiable} if, for every imperfect
+finite-answer game on it, some product presentation and some such
+test give a strict bound. Both choices may depend on the game.
+
+For a fixed presentation and diagonal slots, the answer reduces to
+a finite pullback game (Theorem~\ref{thm:canonical}). For two players
+we can dispense with both restrictions. In a connected bipartite graph
+call a vertex \emph{universal} if it is adjacent to the entire opposite
+side. Delete all universal vertices on both sides simultaneously,
+just once.
+
+\begin{theorem}[Two-player classification]\label{thm:two}
+A finite two-player support is grid-certifiable if and only if, in
+each connected component of its question graph, every component left
+after this deletion is complete bipartite or an isolated vertex.
+When the condition holds, a single test works for all imperfect
+predicates.
 \end{theorem}
 
-\begin{proof}
-\emph{Sufficiency.} Write $F_t=\Phi^{-1}(t)$ and $d_t=|F_t|$ for each $t\in S$. If $V(t)=\emptyset$ for some $t$, a single diagonal occurrence of $t$ already gives $q_b=0<1$. Otherwise take a common side length $L$ large enough that one coarse diagonal column $b$ contains at least $(d_t-1)|V(t)|+1$ occurrences of every $t\in S$. Given any designated answer assignment $a$, either some diagonal row receives a rejecting triple (making feasibility zero), or for each $t\in S$ the pigeonhole principle selects $d_t$ diagonal rows of type $t$ carrying an identical joint answer tuple. Conditional on $B=b$, the hidden rows at distinct indices are independent with positive posterior $\rho(\cdot\mid F_t)$, so with positive probability the chosen indices simultaneously realize every element of $F_t$ for all $t\in S$. On such a completion, pick one index per name $h\in H$. Every mixed token of $C_\Phi$ corresponds to one definite local slot; every diagonal token $(\mathrm{diagonal},t)$ uses the common answer shared by all chosen rows of type $t$; an empty $E_j$ uses its single slot. Thus feasibility of this completion would yield a perfect table for $\pi^*G$, contradicting (2). Hence $q_b<1$.
+Raz proved exponential repetition for all imperfect two-player games \cite{Raz}.
+Theorem~\ref{thm:two} distinguishes which supports admit a particular
+proof. For example, the eight-cycle fails the criterion. The negative
+direction works for any pair projection in a multiplayer game and
+excludes even the square $S_7^2$. The converse fails for three players,
+already on the permutations of $(1,0,0)$. A second obstruction on these
+three questions completes the classification for full integer slices
+(Theorem~\ref{thm:slices}). For every fixed power $S_7^r$, we obtain
+repetition bounds by transferring a bound from a smaller game
+(Section~\ref{sec:product}). The distinction is between using a single
+column test and applying a second repetition argument after sampling.
 
-\emph{Necessity.} Suppose $\pi^*G$ has a perfect table $\tau$. Let $(L_1,\dots,L_m)$ be arbitrary, with common diagonal $1,\dots,L_0=\min_v L_v$. For any transcript $b$ listing the coarse tuples $\Phi(h_1),\dots,\Phi(h_{L_0})$ on the common diagonal, preassign to each designated diagonal slot at index $i\le L_0$ the value of $\tau$ at $(\mathrm{diagonal},\Phi(h_i))$ (or the empty token when $E_j=\emptyset$). Given any completion $\omega\in B^{-1}(b)$, pad each index $i\le \max_v L_v$ to a name $h_i\in H$ by setting $h_i(v)=\omega_{v,i}$ when $i\le L_v$ and filling any missing coordinate $i>L_v$ with a fixed element of $D_v$. At every slot $p|_{E_j}$, evaluate $\tau$ on the canonical token formed from $(h_{p_v})_{v\in E_j}$. This agrees with the preassignment on every common diagonal slot (including when distinct indices realize the same name $h$, since their coarse type $\Phi(h)$ still matches), leaves unmatched indices unconstrained because only the common diagonal is exposed, and wins every grid play because $\tau$ is perfect on $C_\Phi$. Hence $q_b=1$ for every $b$, so $q=1$. The predicate-independent equivalence follows from Lemma~\ref{lem:pullback-thinning}(a).
-\end{proof}
+\section{Grids and conditional transcripts}\label{sec:grid}
 
-\section{Multi-fiber collision rates and certified families}\label{sec:apps}
+A support $S\subseteq\prod_{j=1}^k X_j$ is nonempty and finite, and
+$X_j$ contains only letters appearing in $S$. A game specifies finite
+nonempty answer sets $A_j$ and accepting sets
+$V(t)\subseteq\prod_j A_j$ for $t\in S$. Letter-dependent answer sets
+can be encoded by rejecting unused replies. A strategy consists of maps
+$s_j:X_j^n\to A_j^n$. Fixing private and shared random tapes suffices
+for classical strategies. We take $v_\mu(G,0)=1$. Under a positive law,
+imperfection is equivalent to $v_\mu(G,1)<1$.
 
-To obtain sharp answer-size dependence, choose any nonempty subset of row names $H_0\subseteq H$, set $T=\Phi(H_0)$ and $D_t=H_0\cap\Phi^{-1}(t)$, and for each $t\in T$ choose a subset of players $J_t\subseteq [k]$ whose diagonal symbols at type $t$ are glued to $(\mathrm{diagonal},t)$ while players outside $J_t$ retain their exact row name $h\in D_t$. Let $C_{\Phi,H_0,J}$ be the resulting refined relation, and put
-\[
-d_t = |D_t|,\qquad
-K_t = |\proj_{J_t} V(t)|,\qquad
-w_t = \min_{h\in D_t}\rho(h) > 0.
-\]
+A \emph{local map} $\pi:R\to S$ acts separately on each player's
+letters and takes every tuple of $R$ into $S$. The pullback $\pi^*G$
+has predicate $V(\pi r)$ at $r$. Composing strategies gives
+$v_{\pi_*\sigma}(G,n)\le v_\sigma(\pi^*G,n)$ for any law $\sigma$ on $R$.
+A \emph{local section} is a local map $s:S\to R$ with $\pi s=\mathrm{id}_S$.
 
-\begin{theorem}[Multi-fiber collision-class bound]\label{thm:multifiber}
-Suppose the pullback of $G$ to $C_{\Phi,H_0,J}$ is imperfect. If $V(t)=\emptyset$ for some $t\in T$, then $v_\mu(G,n)\le (1-\mu(t))^n$. Otherwise, for every common side length $L\ge 1$ and every $n\ge 1$,
-\begin{equation}\label{eq:multifiber}
-v_\nu(G,n)^{L^m}\le u_L^n,
-\qquad
-u_L = \min\Bigl\{1,\ \sum_{t\in T} d_t^{K_t}(1-w_t)^L\Bigr\}.
+\begin{lemma}\label{lem:basic}
+The pullback along $\pi$ preserves imperfection for all finite-answer
+games if and only if $\pi$ has a local section. Also, if $\mu\ge\lambda\nu$
+pointwise for two laws on $S$ and $0<\lambda\le1$, then
+\begin{equation}\label{eq:thin}
+ v_\mu(G,n)\le \E v_\nu(G,N),\qquad N\sim\Bin(n,\lambda).
 \end{equation}
-Consequently, for every strictly positive law $\mu$ on $S$,
-\[
-v_\mu(G,n)\le \exp\Bigl(-c_{\mu,\Phi,H_0}\, n / \bigl(1+\max_{t\in T} K_t\bigr)^{m-1}\Bigr)
-\qquad (n\ge 1).
-\]
-\end{theorem}
-
+Thus $v_\nu(G,n)\le r^n$ for all $n$ implies
+$v_\mu(G,n)\le(1-\lambda+\lambda r)^n$.
+\end{lemma}
 \begin{proof}
-Fix a deterministic strategy of value $\delta$ under $\nu^{\otimes n}$. Condition on the full diagonal coarse transcripts $Q^1,\dots,Q^L$ (so all diagonal answer tags are fixed). At any coordinate $i$, let $N_t$ be the number of diagonal rows of type $t$. If any diagonal row has a rejecting answer tuple, the grid already loses. Otherwise, if for \emph{every} $t\in T$ some projected tag class in $\proj_{J_t}V(t)$ contained all of $D_t$, picking one row per name in $H_0$ would produce a winning table on $C_{\Phi,H_0,J}$, contradicting imperfection. Hence at least one $t\in T$ fails: for each of its at most $K_t$ projected tags, some element of $D_t$ is missed. There are at most $d_t^{K_t}$ assignments of one missed element per tag. For any fixed assignment, each of the $N_t$ type-$t$ rows independently avoids its assigned element with conditional probability at most $1-w_t/\nu(t)$. Taking a union bound over $t\in T$ and capping at $1$ bounds the conditional grid-win probability at coordinate $i$ by
-\[
-q_i(N_\bullet) = \min\Bigl\{1,\ \sum_{t\in T} d_t^{K_t}\bigl(1-w_t/\nu(t)\bigr)^{N_t}\Bigr\}.
-\]
-Multiplying across the conditionally independent coordinates $i\in[n]$ and averaging over the i.i.d.\ columns (using $\E[(1-w_t/\nu(t))^{N_t}] = (1-\nu(t)+\nu(t)(1-w_t/\nu(t)))^L = (1-w_t)^L$ since $N_t\sim\Bin(L,\nu(t))$) gives $\delta^{L^m}\le u_L^n$.
+A section restricts a perfect table on $R$ to one on $S$. For the
+converse ask the players to report a tuple $r\in R$ with $\pi r=t$.
+Identity reporting solves the pullback, and a perfect table on $S$
+is a section.
 
-For the quantitative rate, if $\min_t w_t=1$ then $|H|=1$ and an imperfect game always loses. Otherwise set $a=-\log(1-\min_t w_t)>0$ and choose $L\ge 1$ minimal such that $aL/2\ge \log|T|+\max_t(K_t\log d_t)$. Then $u_L\le e^{-aL/2}$, so $v_\nu(G,n)\le e^{-an/(2L^{m-1})}$. Applying Lemma~\ref{lem:pullback-thinning}(b) with $\lambda=\min_S \mu/\nu$ and $1-e^{-z}\ge z(1-e^{-a/2})/(a/2)$ for $0\le z\le a/2$ yields the stated bound.
+For $\lambda<1$, sample each coordinate independently from $\nu$ with
+probability $\lambda$ and otherwise from $(\mu-\lambda\nu)/(1-\lambda)$.
+Fix the mixture indicators and all questions in the second group.
+Inserting the fixed local letters into each word strategy gives a strategy
+on the $N$ remaining coordinates. Winning everywhere implies winning
+there. Average and use the binomial generating function. The case
+$\lambda=1$ is equality.
 \end{proof}
+
+\subsection{The finite test}
+
+Let $H=\prod_{v=1}^m D_v$ be a finite product with a positive product
+law $\rho=\bigotimes_v\rho_v$. In a \emph{presentation} of $S$ each
+player $j$ reads a function $\phi_j$ of the variables in $E_j\subseteq[m]$.
+Write $\Phi(h)=(\phi_j(h|_{E_j}))_j$, require $\Phi(H)=S$, and put
+$\nu=\Phi_*\rho$. Variables read by all players are allowed.
+
+At vertex $v$, draw $L_v\ge1$ independent words from $\rho_v^{\otimes n}$,
+independently across vertices. A play $p\in\prod_v[L_v]$ uses word
+$p_v$ at vertex $v$. Player $j$'s entire question word depends only on
+its \emph{slot} $p|_{E_j}$. There is one empty slot if $E_j=\varnothing$.
+The number of plays is $M=\prod_v L_v$.
+
+\begin{lemma}[Complete grid]\label{lem:grid}
+If an event on the $m$ latent words has probability $\delta$, the
+probability that it holds on every play is at least $\delta^M$.
+\end{lemma}
+\begin{proof}
+Duplicate the vertices in order. Just before duplicating $v$, let $P$
+be the conditional probability of success on all plays so far, given
+all words except the single word at $v$. The probability after duplication
+is $\E P^{L_v}\ge(\E P)^{L_v}$. Iteration gives the claim.
+\end{proof}
+
+One column of the grid belongs to $\Omega=\prod_v D_v^{L_v}$.
+Choose a statistic $B$ of this column and a fixed set of designated
+slots for each player. At each designated slot the letter must be a
+function of $B$ on all of $\Omega$. For an assignment $a$ of replies to
+these slots, a column is \emph{feasible} if $a$ extends to one reply per
+slot making every play in the column win. Put
+\begin{equation}\label{eq:q}
+ q_b=\max_a\Pr[\text{feasible for }a\mid B=b],
+ \qquad q=\E q_B ,
+\end{equation}
+where $b$ ranges over attained values. Distinct slots may use different
+replies even when their letters coincide. This relaxation makes the
+test finite and independent of $n$.
+
+\begin{theorem}[Conditional transcript]\label{thm:test}
+For all $n\ge1$, $v_\nu(G,n)^M\le q^n$. The test is strict, meaning
+$q<1$, exactly when some fiber has $q_b<1$.
+\end{theorem}
+\begin{proof}
+Run a fixed strategy of value $\delta$ on every play. By
+Lemma~\ref{lem:grid} all plays win with probability at least $\delta^M$.
+Condition on the sequence $B^n$. This fixes the whole word at every
+designated slot, hence its replies even for a strategy using all $n$
+letters. At coordinate $i$ the column must be feasible for the resulting
+assignment $a_i(B^n)$. These necessary events are independent given
+$B^n$, since the hidden columns are. Their joint probability is at most
+$\prod_i q_{B_i}$. Averaging gives $q^n$. Each attained $b$ has positive mass.
+\end{proof}
+
+There is a useful equivalent description. Form $R_b$ from a copy of the
+grid for each $\omega\in B^{-1}(b)$. Identify each designated slot across
+copies and tag every other slot by its copy. Include the slot tuples of
+all plays. The letters give a local projection $\pi_b:R_b\to S$.
+A perfect table for $\pi_b^*G$ is exactly a common assignment together
+with one extension for each completion, so
+\begin{equation}\label{eq:fiber}
+ q_b=1\quad\Longleftrightarrow\quad \pi_b^*G\text{ is perfect}.
+\end{equation}
+In particular, a fixed fiber works for all imperfect games precisely
+when $\pi_b$ has a local section.
+
+\subsection{The hidden bit}
+
+In the \emph{full-diagonal test}, record the joint coarse questions on
+the $L=\min_v L_v$ plays $(i,\ldots,i)$, $1\le i\le L$, and designate
+exactly their slots. No other indices are exposed.
 
 \begin{proof}[Proof of Theorem~\ref{thm:s7}]
-Take $m=3$, $D_v=\{0,1\}$ uniform, $\Phi(u,v,w)=(1+u-v,1+v-w,1+w-u)$, and $H_0=\{(0,0,0),(1,1,1)\}$, so $T=\{(1,1,1)\}$, $d_t=2$, $w_t=1/8$, and $K_t=k_0$. Every noncentral triple of $S_7$ has a unique preimage in $\{0,1\}^3$, while $(1,1,1)$ has the two preimages in $H_0$; hence $C_{\Phi,H_0,[3]}\to S_7$ admits a local section (mapping $1$ to $(\mathrm{diagonal},(1,1,1))$ and $0,2$ to the corresponding unique mixed pairs $(0,1),(1,0)$), so every imperfect game remains imperfect on $C_{\Phi,H_0,[3]}$. If $k_0=0$, every central play loses, giving $(1-\mu(1,1,1))^n$. For $k_0\ge 1$, Theorem~\ref{thm:multifiber} with $L=6k_0$ yields
-\[
-v_\nu(G,n)^{(6k_0)^3}\le \Bigl(2^{k_0}(7/8)^{6k_0}\Bigr)^n
-= \Bigl(\bigl(2\cdot(7/8)^6\bigr)^{k_0}\Bigr)^n
-= \Bigl(\frac{117649}{131072}\Bigr)^{k_0 n}.
-\]
-Taking the $k_0$-th root gives $v_\nu(G,n)^{216 k_0^2}\le (117649/131072)^n$, and Bernoulli's inequality $(1-x)^M\ge 1-Mx$ gives $r_{k_0}\le 1-(13423/131072)/(216 k_0^2)$. Thinning via~\eqref{eq:thinning} completes the proof. (At $L=16k_0$, the same formula recovers $2^{k_0}(7/8)^{16k_0}$, while the Lean~4 formalization certifies the exact rational bound above with $K=\prod_j|\Gamma_j|$.)
-\end{proof}
+The case $K=0$ follows by avoiding $o$. Otherwise take the fair-bit
+presentation of Section~1 and equal sides $L$. Suppose a completion is
+feasible. Two central rows with the same answer triple cannot have
+opposite common bits. Indeed, using these two rows at each vertex gives
+all eight bit assignments. Each letter $0$ or $2$ uses just one ordered
+pair of indices. The two slots for $1$ have equal replies by hypothesis.
+The eight winning plays would therefore give a table winning all seven
+questions.
 
-\subsection{Graphs, hypergraphs, and non-abelian right-Sidon quotients}
-
-Theorems~\ref{thm:canonical-iff} and~\ref{thm:multifiber} immediately certify several infinite families outside pairwise independence and finite groups.
-
-\begin{corollary}[Certified latent families]\label{cor:families}
-Every imperfect finite-answer game under every strictly positive law has true exponential parallel repetition on each of the following supports:
-\begin{enumerate}[label=(\alph*),leftmargin=1.8em]
-\item \textbf{Partitioned collapsed-diagonal hypergraphs.} Let $D$ have size $s\ge 2$ partitioned into $b$ classes. On any hypergraph $([m],E_1,\dots,E_k)$, let $\phi_j$ map each constant tuple in $D^{E_j}$ to its class and each nonconstant tuple to a distinct symbol reserved for that tuple. Taking $H_0$ to be the $s$ global constant rows gives a local section of $C_\Phi\to S$. When the hypergraph is connected and covers $[m]$, $|S|=s^m-s+b$.
-\item \textbf{Right-Sidon coboundaries in arbitrary groups.} Let $\Gamma$ be any (possibly infinite or non-abelian) group and $D\subseteq\Gamma$ a finite right-Sidon set of size $s\ge 2$, meaning every nonidentity quotient in $DD^{-1}$ has a unique ordered representation $g_1g_2^{-1}$. On any oriented graph, setting $x_{uv}=g_ug_v^{-1}$ yields a collapsed-diagonal map of support size $s^m-s+1$ when connected; similarly, on any hypergraph, taking the tuple of right quotients to a root vertex in each hyperedge works. For example, $\{e,(2\,3\,4),(1\,2\,3)\}\subset S_4$ is non-abelian and right-Sidon, and $D=\{0,1,3\}\subset\Z$ on a triangle yields a connected 25-triple integer-sum support.
-\item \textbf{Connected binary-vertex graphs and $k$-cycles.} Taking $D=\{0,1\}$ on any connected oriented graph with $m$ vertices gives $x_{uv}=1+u_u-u_v\in\{0,1,2\}$ on $2^m-1$ questions, with rate exponent $O(K^{-(m-1)})$. For $k\ge 4$, the binary $k$-cycle image ($2^k-1$ tuples, alternating nonzero signs) is strictly smaller than the full slice $\{x_1+\dots+x_k=k\}\subseteq\{0,1,2\}^k$ (for instance $15$ vs.\ $19$ at $k=4$, where $(1,1,-1,-1)$ is absent).
-\item \textbf{Countable atomic positive laws on infinite Sidon images.} If $D\subseteq\Gamma$ is countably infinite and right-Sidon and $\mu$ is strictly positive on the countable image $S$, every imperfect finite-answer game still decays exponentially. Indeed, because answer sets are finite, König/diagonal compactness over finite subsets of $S$ implies that imperfection forces some finite subset $S_0\subset S$ to admit no perfect table; collecting one preimage per question in $S_0$ into a finite $D'\subset D$ yields an imperfect finite sub-support to which (b) and~\eqref{eq:thinning} apply.
-\end{enumerate}
-\end{corollary}
-
-\section{Product transfer for coupled predicates}\label{sec:product}
-
-Call a finite support $T$ \emph{grid-certifiable} if for every imperfect finite-answer game $J$ on $T$, some product latent presentation of $T$ and finite diagram of Theorem~\ref{thm:cond-test} admit a positive-probability fiber $b$ with $q_b<1$. Every support satisfying the local-section condition of Theorem~\ref{thm:canonical-iff} is grid-certifiable.
-
-\begin{theorem}[Product transfer by conditional copies]\label{thm:product}
-Suppose a finite core support $S$ has exponential (respectively, polynomial) parallel repetition for all imperfect finite-answer games under positive laws. If $T$ is grid-certifiable, then the playerwise product $S\times T$ has exponential (respectively, polynomial) parallel repetition for all imperfect finite-answer games, including arbitrary predicates coupling $S$ and $T$ and arbitrary strictly positive laws on $S\times T$.
-\end{theorem}
-
-\begin{proof}
-Fix an imperfect game $G$ on $S\times T$ with answer sets $A_1,\dots,A_k$. Form an auxiliary game $J$ on $T$ in which player $j$ outputs a table in $A_j^{X_j}$ indexed by its local $S$-letter, and the predicate at $t\in T$ requires the tables to win $G(s,t)$ for every $s\in S$. Tabulating responses identifies perfect tables for $J$ with perfect tables for $G$, so $J$ is imperfect. Let $B$ and $b$ witness $q_b<1$ for $J$ in Theorem~\ref{thm:cond-test}, with grid size $M$, fiber size $h=|B^{-1}(b)|$, and finite relation $\pi_b\colon R_b\to T$, so $\pi_b^*J$ is imperfect. Next form a core game $H$ on $S$ where player $j$ outputs a table indexed by the local letters of $R_b$ with entries in $A_j$, required at $s\in S$ to win $G(s,\pi_b r)$ for every $r\in R_b$. Interchanging the two indices identifies perfect tables for $H$ and $\pi_b^*J$, so $H$ is imperfect.
-
-Let $\eta$ be a positive law on $S$ and $\nu$ the latent pushforward on $T$. Fix a strategy for $G^{\otimes n}$ of value $\delta$ under $\eta\otimes\nu$. Draw the core words $U\sim\eta^{\otimes n}$, then conditionally draw an auxiliary grid and record its transcript $Z=B^n$. Given $(U,Z)$, draw $h$ conditionally independent copies of the auxiliary grid using the same core words $U$. Let $p(U,Z)$ be the conditional probability that one auxiliary grid wins all $M$ plays on $U$. By Lemma~\ref{lem:grid} and Jensen over $U$, $\E[p(U,Z)]\ge\delta^M$; by Jensen over $(U,Z)$, the probability that all $h$ copies simultaneously win is $\E[p(U,Z)^h]\ge \delta^{Mh}$.
-
-Fix an ordering $\omega_1,\dots,\omega_h$ of $B^{-1}(b)$. Call coordinate $i$ \emph{good} if $B_i=b$ and the $h$ copies at column $i$ equal $\omega_1,\dots,\omega_h$ in order. Because conditional resampling factors by column, the number $N$ of good coordinates is $\Bin(n,s_*)$ with $s_*=\Prb[B=b]\prod_{a=1}^h\Prb[\omega_a\mid B=b]>0$, and $N$ is independent of $U$. Fix the $h$ auxiliary grids and all core questions outside the good coordinates. For each local letter of $R_b$, each player has one definite hardwired auxiliary word across all $n$ coordinates (shared across all copies for designated slots because their letters depend only on $Z$, and indexed by the copy for undesignated slots). Running the original strategy with that auxiliary word and the player's core word gives a legal $N$-round strategy for $H^{\otimes N}$ under $\eta^{\otimes N}$ that wins on every good coordinate whenever all $h$ copies win. Hence
-\begin{equation}\label{eq:product-transfer}
-\delta^{Mh}\le \E\bigl[v_\eta(H,N)\bigr], \qquad N\sim\Bin(n,s_*).
+Let $N$ be the number of central rows in the transcript $b$. Rejecting
+diagonal replies make feasibility impossible. Otherwise the central
+rows split into at most $K$ classes by their answer triples. Conditional
+on $b$, their hidden bits are independent fair coins. A nonempty class
+of size $s$ has constant bit with probability $2^{1-s}$. Thus, writing
+$x_+=\max(x,0)$,
+\begin{equation}\label{eq:binary}
+ q_b\le 2^{-(N-K)_+},\qquad
+ q\le \E 2^{-(N-K)_+}\le 2^K(7/8)^L,\qquad N\sim\Bin(L,1/4).
 \end{equation}
-If $v_\eta(H,j)\le r^j$ ($r<1$), then $\delta\le (1-s_*+s_*r)^{n/(Mh)}$. If $v_\eta(H,j)\le C j^{-a}$, splitting at $s_*n/2$ gives $\delta^{Mh}\le e^{-s_*n/8}+C(s_*n/2)^{-a}$, yielding polynomial decay. Finally, Lemma~\ref{lem:pullback-thinning}(b) transfers from $\eta\otimes\nu$ to any strictly positive law on $S\times T$.
+With $L=6K$, Theorem~\ref{thm:test} gives
+$v_\nu(G,n)^{216K^3}\le (117649/131072)^{Kn}$.
+Apply \eqref{eq:thin} and use the tangent bound
+$(1-x)^{1/a}\le1-x/a$ for $a\ge1$ and $0\le x\le1$.
 \end{proof}
 
-In particular, iterating Theorem~\ref{thm:product} gives exponential parallel repetition for every fixed power $S_7^r$ (including the 49-question square $S_7\times S_7$) and for $S_7$ multiplied by the 16-question bipartite 8-cycle-and-bit factor $T=\{(x,x+e\bmod 4,z)\}$~\cite{WP-idm}, as well as polynomial repetition when multiplying any grid-certifiable support onto any core with independent deletion marginals~\cite{WP-idm}. By contrast, the endomorphism-sampler transfer of~\cite{HHR16,WP-idm} cannot take $S_7$ as its auxiliary factor: every local endomorphism of $S_7$ is constant, the identity, or simultaneous reflection, so every nonconstant map strictly increases the permutation count relative to the center, ruling out same-layer hitting with positive identity mass.
+\section{Diagonal grids on a general presentation}\label{sec:general}
 
-\section{Wider integer slices and sharp method obstructions}\label{sec:slices}
+A diagonal answer can depend on the whole coarse transcript, but it
+cannot distinguish two realizations inside the same fiber of that
+transcript. The following relation records exactly the identifications
+one can force by taking enough rows.
 
-For integers $m\ge 2$ and $0\le c\le 3(m-1)$, let $P_{m,c}=\{(x,y,z)\in\{0,\dots,m-1\}^3 : x+y+z=c\}$, with active alphabet $[l,h_*]$ where $l=\max(0,c-2(m-1))$ and $h_*=\min(m-1,c)$. Write $P_d=\{(x,y,z)\in[-d,d]^3\cap\Z^3 : x+y+z=0\}$, the centered translate of $P_{2d+1,3d}$ (so $P_1\cong S_7$ and $P_2\cong P_{5,6}$ has $19$ triples).
+\subsection{A finite relation}
 
-\subsection{Independent-vertex models and growing-answer lower bounds}
+Use elements of $H$ as row names. At each vertex $v$ choose a name
+$h_v\in H$ independently of the other choices and use the actual value
+$(h_v)_v$. The refined letter at player $j$ is
+\begin{enumerate}[label=(\roman*)]
+\item $\di_{\Phi(h)}$ if $E_j$ is nonempty and all names on it equal $h$,
+\item $\mix_{(h_v)_{v\in E_j}}$ if those names are not all equal,
+\item a single empty symbol if $E_j=\varnothing$.
+\end{enumerate}
+Let $C_\Phi$ be the set of all resulting tuples. Its projection
+$\pi:C_\Phi\to S$ reads each coarse letter from the indicated actual
+values. In case (i) it simply takes coordinate $j$ of the subscript.
 
-\begin{proposition}[Independent-vertex boundary]\label{prop:slice-boundary}
-A nondegenerate full slice $P_{m,c}$ ($|P_{m,c}|>1$) is the image of three independent finite latent vertices with each player observing an integer function of its two incident vertices (and no all-player source) if and only if $m=2d+1$ and $c=3d$ for some $d\ge 1$.
-\end{proposition}
-
+\begin{theorem}[Full-diagonal characterization]\label{thm:canonical}
+For a fixed game and presentation, some full-diagonal test is strict
+if and only if $\pi^*G$ on $C_\Phi$ is imperfect. Such tests detect
+every imperfect finite-answer game, allowing the sizes to depend on
+the game, if and only if $\pi$ has a local section.
+\end{theorem}
 \begin{proof}
-Subtracting the constant-sum identity at two values of $u$ shows that the first player's increment is independent of $v$ and opposite to the third player's increment; cycling gives $f=k_1+A(u)-B(v)$, $g=k_2+B(v)-C(w)$, $h=k_3+C(w)-A(u)$ with integer potentials normalized to minimum $0$. Because all extrema occur independently, the three pairwise sums of potential widths equal $h_*-l$, forcing equal widths $d=(h_*-l)/2$, offsets $k_j=l+d$, and $2c=3(l+h_*)$. In the outer regimes $c<m-1$ or $c>2(m-1)$ this forces a singleton; in the middle regime $l=0,h_*=m-1$ it forces $m=2d+1, c=3d$. Conversely, taking $u,v,w\in\{0,\dots,d\}$ with differences $(d+u-v,d+v-w,d+w-u)$ realizes every triple of $P_{2d+1,3d}$ by integrating centered differences and shifting the minimum to $0$.
+Suppose first that $\pi^*G$ is imperfect. An empty accepting set gives
+a strict one-row test. Otherwise let $F_t=\Phi^{-1}(t)$ and take a
+diagonal transcript with $(|F_t|-1)|V(t)|+1$ copies of each $t$.
+For any preassignment winning on the diagonal, select $|F_t|$ rows
+of each type with identical joint replies. Given the transcript, their
+hidden names are independent and each has full support on $F_t$.
+With positive probability they list all names of $F_t$, for every $t$
+at once. Pick one index per name. Each mixed letter now specifies a
+slot, all representatives of $\di_t$ have the same reply, and an empty
+slot stays fixed. An extension would win on $C_\Phi$. Every preassignment
+thus fails on at least one completion of this same transcript.
+
+Conversely, let $\tau$ win on $C_\Phi$. For any side lengths, preassign
+the replies of $\tau$ at $\di_t$ on each common row of type $t$, using
+the empty symbol where appropriate. In each completion, form a name
+$h_i$ from the vertex entries at index $i$ up to $\max_v L_v$, filling
+missing entries arbitrarily. At a slot use $\tau$ on the letter formed
+from the names $h_{p_v}$ for $v\in E_j$. This extends the preassignment
+and wins every play, even if two distinct indices have the same name.
+Hence $q=1$. The last assertion follows from Lemma~\ref{lem:basic}.
 \end{proof}
 
-\begin{theorem}[Active-alphabet classification and growing-answer Behrend lower bound]\label{thm:behrend}
-On every nondegenerate slice $P=P_{m,c}$, restricted to the active alphabet $[l,h_*]$, every normalized additive labeling into an abelian group is determined by one common increment, and the local endomorphisms of $P$ (on $[l,h_*]$) are precisely the constant maps to points of $P$, the identity, and (when $2c=3(l+h_*)$) simultaneous reflection $x\mapsto l+h_*-x$. For every strictly positive law $\mu$ on $P$ and all sufficiently large $n$, there exists a finite-answer game $H_n$ on $P$ satisfying
+\subsection{Counting missed names}
+
+Sometimes only a few rows and a few players' answers need to agree.
+Write $F_t=\Phi^{-1}(t)$. Restrict the names to a nonempty $H_0\subseteq H$. For $t\in T=\Phi(H_0)$,
+choose $J_t\subseteq[k]$. Keep $\di_t$ at the players in $J_t$, and
+replace it by the exact diagonal name $h$ at the other players. Empty
+slots always stay single. Denote the resulting relation by $C_{\Phi,H_0,J}$.
+Set
 \[
-\val_\mu(H_n)\le 1-\min_{t\in P}\mu(t),
-\qquad
-\val_\mu(H_n^{\otimes n})\ge \exp(-C\sqrt{\log n}).
+ D_t=H_0\cap F_t,\qquad d_t=|D_t|,\qquad
+ K_t=|\proj_{J_t}V(t)|,\qquad w_t=\min_{h\in D_t}\rho(h).
+\]
+
+\begin{theorem}[Several fibers]\label{thm:many}
+Suppose the pullback to $C_{\Phi,H_0,J}$ is imperfect. If $V(t)$ is
+empty for some $t\in T$, then $v_\mu(G,n)\le(1-\mu(t))^n$. Otherwise for equal sides $L$
+the full-diagonal test satisfies
+\begin{equation}\label{eq:many}
+ v_\nu(G,n)^{L^m}\le q^n\le
+ \left(\min\left\{1,\sum_{t\in T}d_t^{K_t}(1-w_t)^L\right\}\right)^n .
+\end{equation}
+For every positive law $\mu$ on $S$ there is a constant $c>0$ depending
+only on $\mu$, the presentation with its law, and $H_0$, such that
+\[
+ v_\mu(G,n)\le\exp\left(-\frac{cn}{(1+\max_{t\in T}K_t)^{m-1}}\right).
 \]
 \end{theorem}
-
 \begin{proof}
-Translate $[l,h_*]$ to $[0,H]$ with $H=h_*-l\ge 1$ and sum $c'=c-3l\in[H,2H]$. Pick $y_0\in[0,H-1]\cap[c'-H-1,c'-H]$; comparing $(x+1,y_0,c'-1-x-y_0)$ with $(x,y_0+1,c'-1-x-y_0)$ for all $0\le x<H$ ties every first-player increment to one second-player increment, and permuting players gives one common increment. Hence integer self-maps on $[0,H]$ have slope $0,1,-1$, yielding constants, identity, and (when $2c'=3H$) reflection. (Ambient letters outside $[l,h_*]$ are unused and may be mapped arbitrarily.)
+Fix the diagonal transcript and accepting replies there. Group the
+$N_t$ rows of each type $t$ by their projected answer, or tag. If for
+every $t$ some tag class contains all names of $D_t$, choose one row
+per name within that class. As in Theorem~\ref{thm:canonical}, an
+extension would win the pullback. The players outside $J_t$ may use
+the individual rows.
 
-Assign a score in $\{0,1,2\}$ to each $t\in P$, constant on orbits of nonconstant endomorphisms and attaining all three values (there are at least three orbits: permutations of a nonconstant tuple without reflection, or the center and translates by permutations of $(-1,0,1)$ when reflection holds). For any local map $P\to P^n$ with $d\ge 1$ nonconstant coordinates, the three total scores on its image form an arithmetic progression $b,b+d,b+2d$. Let $B\subset\Z/(2M)$ be Behrend's progression-free digit sphere~\cite{Behrend46} with $k=\lceil\sqrt{\log(4n+4)}\rceil$, $a=\lceil(4n+4)^{1/k}\rceil$, $M=(2a)^k$, of density $\ge e^{-C\sqrt{\log n}}$ containing no three-term progression of step $1\le d\le n$. Averaging translates yields an event $E\subset P^n$ of $\mu^{\otimes n}$-mass $\ge e^{-C\sqrt{\log n}}$ whose total scores avoid all nonconstant local images of $P$. Following the index-and-word homomorphism game of~\cite{HHR16,Mittal25}, ask each player for a common index $i\in[n]$ and a word in $[l,h_*]^n$, accepting iff the combined triple of words lies in $E$ and matches the input at $i$. Connectedness of pair projections (via $y=c'-H$ adjacent to every $x$) forces a perfect table to output a constant index $i$, creating an excluded nonconstant image; hence $\val_\mu(H_n)\le 1-\min_{t\in P}\mu(t)$, whereas at $n$ rounds returning one's input word and coordinate index wins throughout $E$.
+Thus for some $t$, every tag misses a name. There are at most
+$d_t^{K_t}$ choices of a missing name per tag. For a fixed choice the
+$N_t$ independent rows each avoid their assigned name with probability
+at most $1-w_t/\nu(t)$. Sum over choices and types. This bound is
+uniform in the preassignment. Since $N_t\sim\Bin(L,\nu(t))$,
+$\E[(1-w_t/\nu(t))^{N_t}]=(1-w_t)^L$, giving \eqref{eq:many}.
+
+If $\min_t w_t=1$, the latent space is a singleton and an imperfect
+game always loses. Otherwise take $a=-\log(1-\min_t w_t)$ and the
+least positive $L$ with $aL/2\ge\log|T|+\max_t(K_t\log d_t)$. Then
+$q\le e^{-aL/2}$ and $L=O(1+\max_t K_t)$. Apply \eqref{eq:thin}
+with $\lambda=\min_S\mu/\nu$ and use
+$1-e^{-a/(2L^{m-1})}\ge(1-e^{-a/2})/L^{m-1}$ by concavity.
 \end{proof}
 
-\subsection{Fixed exposed-difference graphs and the \texorpdfstring{$18/19$}{18/19} parity obstruction on \texorpdfstring{$P_2$}{P2}}
+\subsection{Graphs and hypergraphs}
 
-For $d\ge 2$, the vertex-difference model on $P_d$ has fibers of size $d+1$ at $(0,0,0)$ and sizes $2,\dots,d$ on inner nonzero triples. Consider the interval-component game $W_d$ on $P_d$: an accepting witness specifies endpoints $u,v,w\in\{0,\dots,d\}$ realizing $(x,y,z)$, a partition of $\{1,2,3\}$, and an interval $[a_C,b_C]\subseteq[0,d]$ containing the endpoints of each part $C$; edges between parts return raw ordered endpoints $(\mathrm{R},u,v)$, while edges inside $C$ return relative offsets $(\mathrm{I},b_C-a_C,u-a_C,v-a_C)$.
+\begin{corollary}\label{cor:families}
+Let each vertex take values in the same set $D$ of size $s\ge2$,
+partitioned into $b$ classes. On each nonempty hyperedge report the
+class of a constant tuple and a distinct reserved symbol for each
+nonconstant ordered tuple. Empty edges report one fixed symbol.
+Every imperfect game on the image has the bound of
+Theorem~\ref{thm:many}, using just the global constant rows and their
+accepting answer counts. If the hypergraph is connected and covers
+its vertices, the image has size $s^m-s+b$.
+\end{corollary}
+\begin{proof}
+For a vertex of value $u$ select the constant row named by $u$.
+Every mixed letter determines its tuple of names. A constant letter
+determines the type of the corresponding global constant row.
+This gives a local section with all players in $J_t$. For the count,
+a nonconstant assignment on a connected hypergraph has a nonconstant
+edge. Decode it, then propagate known values through intersecting
+constant edges. Every nonconstant edge decodes itself. Only the $s$
+constant assignments can coalesce, giving $b$ images.
+\end{proof}
 
-\begin{theorem}[Fixed-graph obstruction]\label{thm:wd}
-For every $d\ge 2$, the game $W_d$ is imperfect, yet for every finite collection of independent endpoint arrays and every fixed graph of exposed whole-word differences with designated internal edges, Theorem~\ref{thm:cond-test} yields $q=1$.
+For example, call $D$ in a group \emph{right-Sidon} if each nonidentity
+element of $DD^{-1}$ has a unique ordered representation $uv^{-1}$.
+Reporting the right quotients to a chosen root in each hyperedge gives
+the case $b=1$. One nonidentity quotient determines the root and hence
+all entries, without commutativity. The set
+$\{e,(2\,3\,4),(1\,2\,3)\}\subset S_4$ has six distinct nonidentity
+quotients. The additive example $\{0,1,3\}\subset\Z$ gives 25 questions
+on a triangle. For a countable right-Sidon set and a positive atomic
+law the exponential conclusion persists. Indeed, if every finite set
+of questions had a perfect table, a diagonal subsequence of tables
+on increasing finite subsets would stabilize on each player-letter
+pair, since answers are finite. Hence an imperfect game has an imperfect
+finite restriction. Collect the vertex values in one preimage per
+question of that restriction and apply the finite result to this finite
+alphabet, followed by \eqref{eq:thin}.
+
+On a connected oriented graph, take fair vertex bits and report
+$1+u-v$ on each edge. There are $2^m-1$ questions, with the all-ones
+question $o$ having probability $p=2^{1-m}$. On a cyclically oriented
+cycle the nonzero centered differences alternate in sign around the
+cycle, and any such sequence integrates to binary values. From length
+four on, the full zero-sum slice is larger. It also contains
+$(1,1,-1,-1)$ padded with zeros. At length four the counts are 15
+and 19.
+
+\subsection{The best rate from full diagonals}\label{sec:sharp}
+
+Fix this fair-bit presentation. For $N\sim\Bin(L,p)$ and a game $G$, let
+\[
+ \beta(G)=\sup_{L_1,\ldots,L_m\ge1}\frac{-\log q}{\prod_v L_v},
+ \qquad
+ U_L(K)=\E 2^{-(N-K)_+},\qquad
+ B_m(K)=\sup_{L\ge1}\frac{-\log U_L(K)}{L^m}.
+\]
+Thus $\beta$ measures the best bound supplied by
+Theorem~\ref{thm:test} with full diagonals. We use $-\log0=+\infty$.
+
+\begin{theorem}[Cost of synchronizing the central answers]\label{thm:sharp}
+On a connected simple graph with an edge whose two endpoints both
+have degree at least two, let $K\ge3$. Over imperfect games with
+$|V(o)|=K$,
+\begin{equation}\label{eq:sharp}
+ B_m(K)\ \le\ \inf_G\beta(G)\ \le\ B_m(K-2)
+ \ \le\ B_m(K)+\frac{2\log 2}{(K-1)^m}.
+\end{equation}
+In particular the infimum is $\Theta_m(K^{1-m})$. This includes the
+triangle and all longer cycles. The statement concerns the test alone.
 \end{theorem}
-
 \begin{proof}
-\emph{Imperfection.} For $0<x<d$, the boundary triples $(x,d-x,-d)$ and $(x,-d,d-x)$ force ordered endpoints $(x,0)$ and $(d,d-x)$ on player~1's edge, ruling out a single raw reply and forcing the unique universally feasible interval reply $(\mathrm{I},x,x,0)$. At $(1,d-1,-d)$, both positive edges must be internal, merging all three vertices into one part containing $0$ and $d$, contradicting width~$1$.
+Two central rows of opposite bits with identical answers again give
+a perfect table. Indeed all choices of one of these rows at each
+vertex occur, and the answer on each edge depends only on its letter.
+Equation~\eqref{eq:binary} with central mass $p$ gives $q\le U_L(K)$
+on equal sides.
 
-\emph{Feasibility.} In each connected component of the exposure graph, summing observed differences along paths fixes normalized relative endpoints (minimum $0$) and component span $h$ purely from the transcript. Preassign $(\mathrm{I},h,p,p')$ to every internal edge; on any completion, assign raw endpoints to cross-component edges. The induced component partition and component intervals certify acceptance on every grid play.
+For the converse we want many central rows to accept either bit
+independently, while still allowing the replies on all noncentral diagonal rows
+to be fixed in advance. Mark an edge $uv$ as in the hypothesis.
+Use $K-2$ ordinary colors and two additional colors $c_0,c_1$.
+Each nonconstant edge reports two distinct colors, one for each
+endpoint. Require agreement of these reports at every common vertex.
+An unmarked constant edge reports a dummy symbol. The marked edge,
+when constant, reports either an ordinary color or one of two symbols
+$*_0,*_1$. At $o$ all $K$ such choices are allowed. On any other
+question the bits are uniquely determined. In that case an ordinary
+color requires every reported color at $u$ or $v$ to equal it, and
+$*_i$ requires the common bit at $u,v$ to be $i$. These last rules
+apply when the marked edge is constant.
+
+No perfect table exists. Both values of the common bit occur off
+center, so the fixed reply on the marked constant edge must be an
+ordinary color $a$. For either bit at $u$, make $v$ equal to $u$ and
+a different neighbor of $u$ opposite to it. The resulting nonconstant
+edge must report $a$ at $u$. Now flip only $v$. The other edge keeps
+its letter and forces the marked edge to report $a$ at $u$. Doing
+this at $v$ as well forces both endpoint colors of the marked edge
+to be $a$ whenever it is nonconstant, a contradiction.
+
+Fix any transcript with $N$ central rows among its $L=\min_v L_v$
+common rows. Give the first $\min(N,K-2)$ such rows distinct ordinary
+colors, using this color at every vertex of the row. On every other
+row color each vertex of bit $i$ by $c_i$, including unmatched indices.
+For noncentral common rows these colors are known from the transcript.
+Preassign $*_0$ on the marked constant edge of the remaining central
+rows. With probability $2^{-(N-K+2)_+}$ all these remaining rows have
+bit zero. On this event extend by reporting the endpoint colors on
+each nonconstant edge. They are distinct since each ordinary color
+occurs on just one constant row. On a marked constant slot use its
+ordinary color if both endpoints have that color, and otherwise use
+the star for the actual bit. Use dummies on the other constant slots.
+This rule depends only on the slot in the completed column. It
+prescribes the noncentral diagonal replies independently of the hidden
+bits, and agrees with all central preassignments. Thus
+$q\ge U_L(K-2)$, and $\prod_v L_v\ge L^m$ gives the second inequality.
+
+Finally $U_L(K-2)\ge U_L(K)/4$ and both equal one for $L\le K-2$.
+This proves \eqref{eq:sharp}. The bound $U_L(K)\ge 2^{-L}$ and the
+cutoff $L\le K$ give the upper order. For the lower order use
+$U_L(K)\le 2^K(1-p/2)^L$ with
+$L=\lceil 2K\log2/(-\log(1-p/2))\rceil$.
 \end{proof}
 
-Define the finite \emph{port relation} $D_d$ with ports $(h,s,p)$ ($0\le h\le d$, $0\le s\le d-h$, $0\le p\le h$, endpoint $s+p$): an edge records $(\mathrm{I},h,p,p')$ if $(h,s)=(h',s')$ and the ordered pair of full ports otherwise, with coarse projection $\sigma\colon D_d\to P_d$.
+\paragraph{Stars.}
+The remaining connected simple graphs with $m\ge2$ are stars, since
+two vertices of degree at least two would give adjacent such vertices
+along a shortest path. On a star the rate can be independent of $K$.
+Take side one at the center and two at every leaf. Then
+\[
+                       q\le 1-p^2/2,\qquad M=2^{m-1}.
+\]
+Indeed, the sole diagonal row gives $o$ with probability $p=2^{1-m}$.
+Fix its replies. For at least one value of the hidden central bit,
+these replies on the constant edges cannot be extended to a table for
+all leaf assignments. Otherwise the two tables would combine, since
+the two bit values give disjoint nonconstant letters on each edge.
+With conditional probability at least $1/2$ the bit has a failing value.
+Conditional on this bit, with probability $p$ every second leaf
+bit is opposite. The plays then realize all leaf assignments with
+that central bit, so feasibility would give the forbidden table.
+Conversely, a game rejecting only one noncentral question can have
+$K$ accepting tuples at $o$ and value $1-2^{-m}$ under this law.
+Theorem~\ref{thm:test} at $n=1$ then bounds $\beta$ from above by
+$-\log(1-2^{-m})$. Thus the infimum on stars is $\Theta_m(1)$.
 
-\begin{proposition}[Exact characterization of fixed difference graphs]\label{prop:port-iff}
-A game $G$ on $P_d$ admits a strict test ($q<1$) in Theorem~\ref{thm:cond-test} for some fixed revealed-difference graph with designated internal slots if and only if $\sigma^*G$ on $D_d$ is imperfect.
+\section{An obstruction from a pair of players}\label{sec:pair}
+
+We now allow arbitrary presentations, side lengths and statistics in
+Theorem~\ref{thm:test}. A pair of players imposes a constraint common
+to all these choices. For fixed indices on the variables read by
+both, the two players' slots can be varied independently. In each
+completion their sets of letters therefore form a rectangle in the
+pair projection.
+
+\subsection{An incidence-parity game}
+
+Choose a question $t_*$ in a finite support $S$. At letter $x$ player
+$j$ returns an even-parity bit vector indexed by the questions $t$
+with $t_j=x$. At question $t$ the $k$ entries
+indexed by $t$ must sum in $\F_2$ to $\mathbf1_{t=t_*}$. We denote this
+game by $I(S,t_*)$. This is a Tseitin parity constraint \cite{Tseitin}
+on the incidence graph. Summing over $S$ rules out a perfect table.
+
+If the bipartite incidence graph between questions and player-letter
+pairs is connected, the game is perfect on every proper restriction.
+Indeed, flip the required parity at one omitted question. The new
+demands at questions and the zero demands at player-letter vertices
+have even total. Set bits off a spanning tree to zero, then eliminate
+leaves, putting the residual demand of each leaf on its last edge.
+The final demand vanishes. Thus $v_\mu(I(S,t_*),1)=1-\min_t\mu(t)$.
+If every letter occurs at least twice, every single reply extends at
+each of its incident tests, since another player can realize either
+required bit in an even vector.
+
+\begin{theorem}[Pair obstruction]\label{thm:pair}
+Suppose some pair projection has a connected component $R$ in which
+deleting the universal vertices leaves a component $D$ containing an
+edge and not complete bipartite. Choose $t_*$ projecting into $R$.
+Then every test of Theorem~\ref{thm:test} for $I(S,t_*)$ has $q=1$,
+even if some latent variables are read by all players.
+\end{theorem}
+\begin{proof}
+Call the two players Alice and Bob, and let $x_*$ be Alice's letter
+at $t_*$. Fix a transcript value $b$. We will give feasible replies
+on every completion, with the same replies across completions at the
+designated slots. All other players always answer zero.
+
+Group Alice's and Bob's slots by their indices on $E_A\cap E_B$.
+Every play uses two slots from the same group. In each group and
+completion the appearing letters form a rectangle, since any two
+slots there can be used together. Call a letter \emph{fixed} in a
+group if some designated slot there carries it. These letters are
+present in every completion.
+
+Start in each group with a single 1 at entry $t_*$ of Alice's vector
+for $x_*$ and all other bits zero. We may work with vectors for all
+letters, including absent ones. Every question has the right total,
+but the vector at $x_*$ is odd. We can move the odd parity along
+any edge of $R$ by choosing a question above that edge and toggling
+its entry at both ends. This preserves the total at every question.
+Fix a representative question for each edge once and for all.
+
+If a letter of $R$ is absent in every completion of this group, move
+the odd parity to it by a fixed path. All vectors actually used are
+now even. Otherwise every letter of $R$ appears in some completion.
+Any fixed letter in $R$ must then be universal, by the rectangle
+property. Move the odd parity by a fixed path to a vertex of $D$.
+In each completion at least one vertex of $D$ is absent, since the
+rectangle cannot contain both ends of a missing edge. Continue along
+a path inside $D$ to such an absent vertex. Only this last path depends
+on the completion, and no vertex of $D$ is fixed. Thus the used vectors
+are even and every designated reply is independent of the completion.
+The construction in all groups proves $q_b=1$.
+\end{proof}
+
+\subsection{The converse for two players}
+
+\begin{proof}[Proof of Theorem~\ref{thm:two}]
+Theorem~\ref{thm:pair} gives necessity. For sufficiency, fix a component
+$R$, write $U,V$ for its universal sets on the two sides, and write
+$(X_i,Y_i)$ for the two sides of each remaining component. An isolated
+vertex has one empty side. If nothing remains, use a single empty pair.
+The rectangles
+\[
+                         (U\cup X_i)\times(V\cup Y_i)
+\]
+are nonempty, lie in $R$, and cover its edges. Nonemptiness follows
+because an isolated remaining vertex had a neighbor before deletion.
+Each nonuniversal letter occurs in just one rectangle.
+
+Use one common variable selecting $(R,i)$ and one private variable
+per player. The private alphabet is the product, over all rectangles
+in all components, of the sides belonging to that player. Report the
+entry indexed by the common value. Use positive product weights. Take one common grid index per component and enough private
+indices on each side to list any rectangle side. At the index for $R$,
+reserve one private slot per universal letter of $R$ on its side and
+designate these slots. Record the component selected at each common
+index and all designated letters. Choose the transcript in which each
+index selects its intended component and the reserved slots carry
+their intended letters. Different components prescribe different
+entries of each private symbol, so these requirements can be met
+simultaneously for every choice of one rectangle per component.
+
+For each rectangle choose a completion listing all its letters at
+that common index, respecting the reservations. In $R_b$ represent
+a universal letter by its designated slot and a nonuniversal one by
+a slot in the completion of its unique rectangle. Every edge occurs
+between its representatives in a common copy. This is a local section,
+so \eqref{eq:fiber} and Lemma~\ref{lem:basic} finish the proof.
+\end{proof}
+
+The eight-cycle has no universal vertex and is not complete bipartite.
+A different example is the pair projection of $S_7$, which omits just
+$(0,0)$ and $(2,2)$. Its $r$-fold power is connected with unique
+universal letter $\mathbf1$ on each side. For $r\ge2$ the residual
+graph contains the path
+\[
+ (0,1)_A\,\text{---}\,(1,0)_B\,\text{---}\,(1,2)_A\,\text{---}\,(0,1)_B
+\]
+with the remaining entries set to $1$. The endpoints are nonadjacent.
+Consequently $S_7$ is grid-certifiable whereas $S_7^r$ is not for any
+$r\ge2$.
+
+\section{Product transfer by conditional copies}\label{sec:product}
+
+Let $S\subseteq\prod_j X_j$ and $T\subseteq\prod_j Y_j$ have the same
+players. In their product, player $j$ receives $(x_j,y_j)$.
+The predicate may couple the two factors arbitrarily. A way to use
+the test on $T$ is to have each player answer with a table indexed
+by its $S$-letter. We will then interchange the roles of the two
+indices to get a game on $S$.
+
+\begin{theorem}[Product transfer]\label{thm:product}
+Let $G$ be imperfect on $S\times T$ and let $\eta$ be a positive law
+on $S$. If $T$ is grid-certifiable, there are an imperfect finite-answer
+game $H$ on $S$, a positive law $\nu$ on $T$, an integer $a\ge1$ and
+$s>0$ such that
+\begin{equation}\label{eq:prod}
+ v_{\eta\otimes\nu}(G,n)^a\le \E v_\eta(H,N),
+ \qquad N\sim\Bin(n,s).
+\end{equation}
+Hence exponential or polynomial bounds for all imperfect games on
+$(S,\eta)$ transfer to all imperfect games on $S\times T$ under every
+positive law.
+\end{theorem}
+\begin{proof}
+On $T$ form the game $J$ with replies in $A_j^{X_j}$. At $t$ the tables
+must win $G(u,t)$ for every $u\in S$. A perfect table for $J$ would
+solve $G$. Take a strict test for $J$ with pushforward $\nu$, grid size
+$M$ and $q_b<1$. By \eqref{eq:fiber}, $\pi_b^*J$ is imperfect. In $H$
+player $j$ now answers with a table on its local letters of $R_b$.
+At $u$ the tables must win $G(u,\pi_b r)$ for every $r\in R_b$.
+Transposing the tables of a perfect strategy for $H$ would give a
+perfect strategy for $\pi_b^*J$.
+
+Write $h=|B^{-1}(b)|$ and order this fiber as $\omega_1,\ldots,\omega_h$.
+Fix a strategy of value $\delta$ for the product law. Draw the joint
+core word $U\sim\eta^{\otimes n}$ and an independent auxiliary grid.
+Record $Z=B^n$. Given $(U,Z)$, draw $h$ independent auxiliary grids
+from the posterior, all using the same $U$. If $P(U,Z)$ is the
+conditional probability of winning every play of one grid, then
+\[
+ \E P(U,Z)\ge\delta^M,\qquad
+ \Pr[\text{all copies win}]=\E P(U,Z)^h\ge\delta^{Mh}.
+\]
+The first inequality applies Lemma~\ref{lem:grid} at fixed $U$ and
+then Jensen over $U$. The second uses independence given $(U,Z)$.
+
+Keep a column when its transcript is $b$ and the copies realize
+$\omega_1,\ldots,\omega_h$ in that order. The posterior factors by
+column, so the kept set is independent of $U$, with independent
+inclusion probability
+\[
+ s=\Pr[B=b]\prod_{\ell=1}^h\Pr[\omega_\ell\mid B=b]>0 .
+\]
+Fix all auxiliary grids and all core questions outside this set.
+Each local letter of $R_b$ now has a definite auxiliary word of length
+$n$. For a designated slot the word agrees across copies \emph{even
+at discarded coordinates}, because all copies share $Z$. For any
+other slot its copy is part of the letter. For each table entry run
+the original local strategy on this word and the filled-in core word,
+keeping its replies on the $N$ retained coordinates. This is a legal
+strategy for $H$ on $N$ fresh core questions. If all copies win it
+passes every required test. Averaging proves \eqref{eq:prod} with $a=Mh$.
+
+For $v_\eta(H,j)\le r^j$ the right side is at most $(1-s+sr)^n$.
+For $v_\eta(H,j)\le Cj^{-\alpha}$ at positive lengths it is at most
+$e^{-sn/8}+C(sn/2)^{-\alpha}$ by the binomial lower tail. Taking
+$a$-th roots and applying \eqref{eq:thin}, with the same tail split in
+the polynomial case, proves the transfer.
+\end{proof}
+
+In particular \eqref{eq:prod} and Theorem~\ref{thm:s7} give exponential
+bounds on each fixed power $S_7^r$. They also transfer the polynomial
+estimate for a core with independent deletion marginals
+\cite[Theorem~1]{WP}. The new core alphabet and the constants in
+\eqref{eq:prod} can depend on the game.
+
+\subsection{Fewer copies for a seven-question factor}
+
+For $T=S_7$ the proof above can avoid listing a whole fiber. It
+suffices to separate every pair of selected rows in some copy.
+This gives a transfer with a retention probability bounded below
+independently of the answer sizes.
+
+\begin{corollary}\label{cor:copies}
+Take $T=S_7$ with the law $\nu$ of Theorem~\ref{thm:s7}. Let $J$ be
+the table game in the proof of Theorem~\ref{thm:product}. Put
+\[
+ r=\max\{2,1+|V_J(o)|\},\qquad L=16r,\qquad
+ h=\left\lceil\frac{\log(4r^2)}{\log(4/3)}\right\rceil .
+\]
+Here $V_J(o)$ is the set of accepting table tuples at the center. In \eqref{eq:prod} one may take $a=L^3 h$, $s\ge1/2$
+and core answer sets $A_j^{[r]^2}$. In particular, for $S=T=S_7$
+and $P=\prod_j|A_j|$ one has $r\le1+P^3$ and
+\[
+ v_{\nu\otimes\nu}(G,n)
+ \le \exp\left(-\frac{13423}{131072\cdot216}\,
+                  \frac{n}{2L^3h\,P^{2r^2}}\right).
+\]
+\end{corollary}
+\begin{proof}
+Define one fixed core game. At each core question require the tables
+to pass the following tests for every $i<j$ in $[r]$. On the cube
+$\{i,j\}^3$ read $i$ as bit zero and $j$ as bit one. For each vertex
+triple use the resulting $S_7$ question and read the replies at the
+three ordered pairs of indices around the triangle. Require $G$ to
+accept. In a perfect core strategy each diagonal index would give a
+tuple of tables in $V_J(o)$. If this set is empty we already have a contradiction.
+Otherwise two indices give the same tuple.
+Their cube would yield a perfect strategy for $J$, by the decoding in
+Theorem~\ref{thm:s7} applied to table-valued replies. Thus the core
+game is imperfect.
+
+Take $h$ conditional copies of the side-$L$ grid with a common full
+diagonal transcript. Keep a column if it has at least $r$ central
+rows and, among its first $r$ such rows, for every $i<j$ some copy
+has bits $(0,1)$ on rows $i,j$, respectively. The first failure has
+probability at most $e^{-9r/8}$ by the binomial lower tail with mean
+$4r$. Given the transcript and enough rows, the second has probability
+at most $\binom r2(3/4)^h\le1/8$. Thus $s\ge1/2$.
+
+Fix the auxiliary arrays as before. At each retained coordinate use
+the selected rows for the diagonal entries. For both ordered mixed
+entries from $\{i,j\}$ use a single witnessing copy for that pair,
+common to all players. The diagonal words agree in every copy.
+The choices may vary by coordinate, because a player can run its
+original strategy separately for each desired output entry on the
+corresponding full auxiliary word and its filled-in core word,
+taking only that coordinate of the output. Thus every required cube is tested in full on simultaneous success.
+This proves \eqref{eq:prod}. For the square the product of the core
+answer sizes is $P^{r^2}$. Apply Theorem~\ref{thm:s7} to the core
+in \eqref{eq:prod}, using $1-r_K\ge13423/(131072\cdot216 K^2)$
+when $K\ge1$ and the direct center bound otherwise.
+\end{proof}
+
+\subsection{The eight-cycle and a bit}
+For $T=\{(x,x+e\bmod4,z):x\in\Z/4\Z,\ e,z\in\{0,1\}\}$ the hypothesis
+on $T$ fails by Theorem~\ref{thm:pair}. Nevertheless the same inequality
+\eqref{eq:prod} holds with uniform $\nu$, $a=16$, $s=1/512$, by the
+cycle sampler of \cite[Theorem~2 and its proof]{WP}. We give the
+argument to distinguish the two transfers.
+
+Map a labeled eight-cycle into itself. Start at a uniform left vertex,
+take four random walk steps, then draw a conditionally independent
+walk with the same start and end. Use these walks on the two semicircles.
+Independently map each of the two bit letters to a fair bit. This is
+a local endomorphism of $T$. Its identity probability is
+$(1/4)(1/16)(1/2)(1/4)$, since there are exactly two length-four
+walks to the opposite vertex. Use independent maps in the $n$ columns.
+
+For a set of edge words of uniform density $p$, the probability that
+all four edges of the first walk of vertex words lie in the set
+is at least $p^4$. Indeed, read every edge left to right. Conditional
+on the midpoint, the outward halves are independent with the same
+law by reversibility, so Jensen squares the two-step bound, itself
+obtained by the same argument from one step. Conditioning on the two
+endpoints and applying Jensen again gives $p^8$ for the cycle. Now fix the two
+sampled bit words and take the set of edge words winning with both,
+at a fixed core input. Its expected density is at least the square
+of the original winning density by Jensen over edge words. Averaging
+the eighth power and then averaging over the core gives simultaneous
+success at least $\delta^{16}$. At identity columns use the table
+game on $S$ indexed by the letters of $T$, fixing the other columns
+as above. This proves \eqref{eq:prod}, in particular giving an
+exponential bound on $S_7\times T$.
+
+\section{Integer slices}\label{sec:slices}
+
+For $m\ge2$ let $P_{m,c}$ consist of the triples in $\{0,\ldots,m-1\}^3$ with
+integer sum $c$, where $0\le c\le3(m-1)$. Its active interval is
+$[\ell,h]$ with $\ell=\max(0,c-2(m-1))$ and $h=\min(m-1,c)$.
+Subtract $\ell$ from each letter and put
+\[
+ w=h-\ell,\qquad c-3\ell=w+b,\qquad 0\le b\le w.
+\]
+Intervals of letters contain only integers. We assume $w\ge1$.
+Each pair projection is the connected graph $b\le x+z\le w+b$ on
+two copies of $[0,w]$, with unique universal letter $b$ on each side.
+
+\subsection{Which slices admit grid tests?}
+
+\begin{proposition}\label{prop:slice}
+A nondegenerate full slice $P_{m,c}$ has a product presentation with
+no variable read by all three players if and only if $m=2d+1$ and
+$c=3d$ for some integer $d\ge1$.
 \end{proposition}
-
 \begin{proof}
-A perfect table on $D_d$ yields preassignments and extensions for every graph by sending each index to its component's port $(h,s,p)$ (merging components of equal $(h,s)$ preserves valid plays). Conversely, for each width $h\in\{0,\dots,d\}$, sample many disjoint blocks of $h+1$ indices per vertex side, exposing all intra-block edges and prescribing offsets $0,\dots,h$ inside each block. Each block's minimum $s\in\{0,\dots,d-h\}$ remains conditionally independent and positive on every value. Pigeonholing the finite intra-block answer vector selects $d-h+1$ identically answered blocks per width; with positive probability their minima realize all $(h,s)$ simultaneously, embedding $D_d$.
+Private variables cannot change a letter, since the sum is fixed.
+Group the remaining variables by the pair of players reading them,
+allowing singleton groups of values. Write the letters as
+$f(u,v),g(v,z),h'(z,u)$. Changing $u$ shows that the change in $f$ is
+independent of $v$ and opposite to the change in $h'$. Changing $v$
+and $z$ in turn gives
+\[
+ k_1+A(u)-B(v),\qquad k_2+B(v)-C(z),\qquad k_3+C(z)-A(u)
+\]
+with integer potentials normalized to minimum zero. By independence,
+the three pairwise sums of their widths all equal $w$. Each width is
+therefore $d=w/2$, each $k_j=\ell+d$, and $2c=3(\ell+h)$.
+In the outer ranges $c<m-1$ and $c>2(m-1)$ this forces a singleton.
+In the middle range it gives the stated parameters. Conversely, use
+all three potentials in $[0,d]$. Integrate the centered differences
+around the triangle and shift their minimum to zero. All three pairwise
+distances are at most $d$, so the resulting potentials lie in $[0,d]$.
 \end{proof}
 
-While $W_d$ is defeated in one round of domain pruning (Section~\ref{sec:criteria}), a second explicit predicate on $P_2$ survives \emph{both} pruning and both finite lifts. Define the \emph{incidence-parity game} on $P_2$: each player-letter vertex outputs an even-parity bit vector indexed by its incident questions in $P_2$, and each question requires the three incident bits to sum to $1\pmod 2$ at $(0,0,0)$ and $0\pmod 2$ elsewhere. Summing over all $19$ questions contradicts local evenness, whereas omitting any single question leaves even total demand realizable along a spanning tree of the connected incidence graph, giving uniform value $18/19$, perfect play on every proper restriction, and full survival of unary domains under pruning. By binary Gaussian elimination over $\F_2$ (with independent decoded-table replay on every lifted play in \texttt{verify\_grid.py}), the pullback of this incidence-parity game is \emph{perfect} both on the all-fiber canonical lift $C_\Phi$ ($19{,}675$ tests, $6{,}720$ unknowns, rank $5{,}467$) and on the port relation $D_2$ ($990$ tests, $882$ unknowns, rank $623$). By Theorem~\ref{thm:canonical-iff} and Proposition~\ref{prop:port-iff}, this single fixed arc-consistent $18/19$ game defeats all full-diagonal grids and all fixed exposed-difference graphs of arbitrary size. Determining its true parallel-repetition rate remains open.
+\begin{theorem}[Full integer slices]\label{thm:slices}
+Among nondegenerate full integer slices, exactly $S_7$ is
+grid-certifiable. If $w\ge3$, the incidence-parity game with demand
+one at any single question has $q=1$ for every test. It has a perfect
+table on every proper restriction and survives local domain pruning.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:s7} and its proof give the positive case.
+For $w\ge3$ use the pair projection.
+Reflect the interval if necessary to get $b\le w/2$. After deleting
+$b$ on both sides there is a path of length three with nonadjacent
+endpoints. In alternating order use $(w-1,1,1,w-1)$ if $b=0$ and
+$(0,b+1,b+1,0)$ otherwise. In the second case $2b+2\le w+b$.
+Apply Theorem~\ref{thm:pair}. The incidence graph is connected by
+pair connectivity. The degree of a letter $x$ is
+$w+1-|x-b|$. Degree one is possible only at $x=w$ when $b=0$
+in the reflected convention. At most one such letter occurs in any
+question. After fixing one player's reply, at least one other player
+can therefore realize either bit in an even vector.
 
-\section{Two predicate-specific exponential criteria on general supports}\label{sec:criteria}
+For $w=2$ and $b=1$ we are in the middle range, so $m=3$ and
+$c=3$. The remaining cases have $w=1,2$ and $b=0$ or $w$.
+After reflection take $b=0$. The following argument works for all
+$w\ge1$. Let $t_i$ be the question with $w$ in position $i$ and zeros
+elsewhere. We impose constraints only at these three corners.
 
-Even when a support lies outside the universal section criteria above, two general criteria give exponential repetition for broad classes of predicates on arbitrary finite supports.
+Fix the grid indices of all variables read by all three players.
+Group each player's slots by these shared indices. Each play uses
+slots in one group. In each group and each completed column at least
+one corner is missing. Indeed, the remaining indices vary over a product
+with no variable read by all players. If all three corners appeared,
+each player would attain both $0$ and $w$. As in Proposition~\ref{prop:slice},
+the three potential widths would all be $w/2$. Each constant $k_j$
+would equal $w/2$, contradicting $k_1+k_2+k_3=w$.
 
-\begin{proposition}[Iterated local domain pruning]\label{prop:pruning}
-Initialize $D_j^0(x)=A_j$, and let $D_j^r(x)\subseteq D_j^{r-1}(x)$ retain only replies extendable to an accepting tuple in $\prod_\ell D_\ell^{r-1}(t_\ell)$ for every $t\in S$ with $t_j=x$. If pruning leaves any question without a surviving accepting tuple, then $G$ has exponential parallel repetition under every positive law $\mu$ on $S$. More generally, exponential repetition on the pruned domains implies exponential repetition for $G$.
+We turn this missing corner into a game. On input zero, report a
+nonempty set $D\subseteq[3]$ and a symbol in $D\cup\{*\}$. At $t_i$
+the two zero players must report the same set. If both symbols are
+stars require $i\notin D$. Otherwise all nonstar symbols must name
+the same element of $D\setminus\{i\}$. Ignore other replies.
+A perfect table would use one common $D$, since every pair meets at
+a corner. If present, all nonstar symbols would agree on some $h\in D$.
+If all symbols were stars, choose any $h\in D$. In either case $t_h$
+would fail.
+
+Fix a transcript. In each group let $D$ be the set of indices $i$ for which
+$t_i$ is absent in that group in at least one completion of the transcript. Report
+this set at all zero slots. Give designated zero slots a star. In each
+completion choose one absent corner in the group and give its index
+to all other zero slots. Whenever a nonstar is tested the chosen index
+works. If two designated zero slots occur together at $t_i$, that same
+play has these two zeros in every completion, so its third letter is
+always $w$. Thus $i\notin D$, as required. This proves $q=1$.
+\end{proof}
+
+On the three permutations of $(1,0,0)$ each pair projection has just
+one missing edge and meets the criterion of Theorem~\ref{thm:two}.
+The last construction shows why pair projections alone do not suffice.
+
+\subsection{Local maps and growing answers}
+
+\begin{theorem}[Growing answers]\label{thm:grow}
+On the active interval every local endomorphism of $P=P_{m,c}$ is
+constant, the identity, or simultaneous reflection $x\mapsto\ell+h-x$,
+the last occurring exactly when $2c=3(\ell+h)$. For any positive law
+$\mu$ on $P$ and all sufficiently large $n$ there is a game $H_n$ with
+at most $n(w+1)^n$ answers per player and
+\[
+ v_\mu(H_n,1)\le1-\min_{t\in P}\mu(t),\qquad
+ v_\mu(H_n,n)\ge \exp(-C\sqrt{\log n})
+\]
+for an absolute $C$.
+\end{theorem}
+\begin{proof}
+On the translated interval, suppose three functions into an abelian
+group have constant sum on $P$. Put $y=\min(b,w-1)$. For $0\le x<w$
+compare
+\[
+ (x+1,y,w+b-1-x-y),\qquad(x,y+1,w+b-1-x-y).
+\]
+Both last entries lie in $[0,w]$. Every first-player increment equals
+the same second-player increment. Permuting players gives one common
+increment, so the functions are determined by it and their initial
+values. For an integer self-map the slope can only be $0,1,-1$ by
+the width constraint. The two nonzero slopes force identity and
+reflection respectively, giving the classification.
+
+Give the questions scores $0,1,2$, using all three values and keeping
+scores constant on orbits of the nonconstant maps. Without reflection
+there are at least three questions by permutation. With reflection
+there are the center and three reflected pairs of its nearest neighbors.
+A local map $P\to P^n$ with $j\ge1$ nonconstant coordinates therefore
+has total scores $a,a+j,a+2j$ on its image for some $a$.
+
+For completeness use Behrend's construction \cite{Beh}. Put
+$r=\lceil\sqrt{\log(4n+4)}\rceil$, $a_0=\lceil(4n+4)^{1/r}\rceil$
+and $M=(2a_0)^r$. Among vectors in $\{0,\ldots,a_0-1\}^r$, take a
+largest class of equal squared norm and read its digits in base $2a_0$.
+This gives $B\subset[0,M-1]$ of size at least
+$a_0^r/(1+r(a_0-1)^2)$. A three-term progression modulo $2M$ in $B$
+would be an integer progression by the range, then a vector progression
+by absence of carries, hence constant by strict convexity. The density
+in $\Z/(2M)$ is at least $\exp(-C\sqrt{\log n})$. A random translate
+contains the total score of each word with this probability. Some
+translate thus defines an event $E\subset P^n$ of at least this mass
+under $\mu^{\otimes n}$. It contains no such local image, since
+$1\le j\le n<M$.
+
+Use the index-and-word game of Mittal \cite[Theorem~3.6]{Mit} in the
+homomorphism formulation of \cite[Theorem~3.5]{HHR}, following
+Feige and Verbitsky \cite{FV}. Each player gives an index $i\in[n]$
+and a local word. Require a common index, a joint word in $E$, and
+agreement with the input at that index. In a perfect table the index
+is constant by pair connectivity. The answer words would then define
+a forbidden local image with the identity at that index. Thus every
+table misses a question. In the repeated game each player returns
+its input word and the current coordinate index, winning throughout $E$.
+\end{proof}
+
+This also explains why an identity-hitting sampler as in the cycle
+example cannot work on $S_7$. In a sequence of endomorphisms every
+nonconstant coordinate adds one more noncentral entry to the image
+of a permutation than to that of the center. The images cannot all
+lie in one layer of fixed noncentral count unless all maps are constant.
+Under any fixed positive law some layer has mass at least $1/(n+1)$,
+whereas the probability of using only constant maps is exponentially
+small for independent draws with positive identity probability.
+
+\subsection{An exact test for exposed differences}\label{sec:ports}
+
+For $d\ge1$ write $P_d$ for the centered form of $P_{2d+1,3d}$,
+with letters in $[-d,d]$ and sum zero. Use the presentation
+$(u-v,v-z,z-u)$ on $[0,d]^3$. In particular $P_1$ is a translate of
+$S_7$ and $P_2$ has 19 questions. Theorem~\ref{thm:pair} gives a
+game on $P_2$ of uniform value $18/19$ passing all tests.
+With $t_*=(0,0,0)$, its pullback to $C_\Phi$ is therefore perfect
+by Theorem~\ref{thm:canonical}. For a
+\emph{given} predicate, the following smaller relation decides
+whether the difference presentation works.
+
+A port $(h,s,p)$ consists of integers $0\le h\le d$, $0\le s\le d-h$,
+$0\le p\le h$ and represents the endpoint $s+p$. Choose three ports
+arbitrarily. An oriented edge between $(h,s,p)$ and $(h',s',p')$
+reports $(\mathrm I,h,p,p')$ if $(h,s)=(h',s')$, and the ordered
+pair of full ports otherwise. These three edge letters define the
+relation $D_d$, with projection $\sigma$ to the three differences.
+
+\begin{proposition}\label{prop:port}
+For this presentation, a strict test in Theorem~\ref{thm:test} exists
+if and only if $\sigma^*G$ on $D_d$ is imperfect. It suffices to
+expose a fixed graph of differences and designate its edges.
 \end{proposition}
-
 \begin{proof}
-Let $B_r$ count coordinates where a strategy's actual replies exit $D_j^r$. We prove by induction on $r$ that $\Prb(W\cap\{B_r\ge \theta n\})$ decays exponentially for every fixed $\theta>0$. For $r=0$, $B_0=0$. For $r\ge 1$, let $\gamma=\min_{j,t}\mu(t\mid X_j=t_j)>0$. If $B_r\ge\theta n$, some player $j$ plays outside $D_j^r$ at least $\theta n/k$ times. Conditioning on player $j$'s entire word fixes those positions and replies; for each, choose a witness tuple $t\in S$ forbidding any winning completion in $D^{r-1}$. Conditional on player $j$'s word, the remaining players' letters are independent across coordinates and hit each witness with probability at least $\gamma$, charging $B_{r-1}$ on $W$. By the exponential lower-tail bound $\exp(-\gamma m/8)$ and a union bound over $j\in[k]$, $\Prb(W\cap\{B_r\ge \theta n\})$ is bounded by $k e^{-\gamma\theta n/(8k)}+\Prb(W\cap\{B_{r-1}\ge \gamma\theta n/(2k)\})$. If a question has no surviving tuple, its binomial occurrences charge $B_r$; for the general claim, union over all $\le e^{nH(\epsilon)}$ candidate exceptional sets of size $\le\epsilon n$, fix their questions, and choose $\epsilon>0$ with $e^{H(\epsilon)}a^{1-\epsilon}<1$.
+The indices on the three sides are vertices of a tripartite graph.
+Each designated slot is an edge whose difference is fixed by $B$.
+Within a component these differences determine the offsets $p$ from
+the minimum and the span $h$, by summing along paths. Isolated vertices
+have $h=p=0$. In a completion take the component minimum for $s$.
+A winning table on $D_d$ now extends the fixed internal replies to
+every completion. Different components with the same $(h,s)$ can
+use the same internal rule because every triple of ports is allowed.
+
+Conversely take, for each $h$, disjoint blocks of $h+1$ indices on
+each side, numbered $0,\ldots,h$ within a block. Expose and designate
+all edges within each block. Prescribe the differences of the numbers.
+Then in each block number $p$ has value $s+p$, with a free shift
+$s\in[0,d-h]$. All choices of shifts in all blocks have positive
+conditional probability. The vector of all intra-block replies has
+at most $R_h=(|A_1||A_2||A_3|)^{(h+1)^2}$ possibilities.
+Take $(d-h)R_h+1$ blocks of width $h$. For any preassignment choose
+$d-h+1$ identically answered blocks and set their shifts to all
+possible values. This can be done for every width simultaneously.
+Represent $(h,s,p)$ on each side by index $p$ of the chosen block
+for $(h,s)$. Internal replies agree across shifts and external letters
+specify definite slots. Feasibility would give a perfect table on
+$D_d$. Thus imperfection gives $q_b<1$.
 \end{proof}
 
-In particular, Proposition~\ref{prop:pruning} proves exponential parallel repetition for the obstruction games $W_d$ for every $d\ge 2$ (and solo feasibility gives the sharp bound $(17/19)^n$ for the $13/19$ endpoint game on uniform $P_2$).
+In particular, the same incidence-parity game on $P_2$ has a
+perfect table on $D_2$, by Theorem~\ref{thm:pair} and
+Proposition~\ref{prop:port}.
 
-\begin{proposition}[Connected-pair flag synchronization]\label{prop:shared-flag}
-Suppose two players have a connected bipartite pair projection, each locally derives a flag in a finite set $F$ from its question and reply, and every accepting response requires their flags to agree. If every fixed-flag restriction $G_f$ (requiring both flags to equal $f$) has exponential parallel repetition, then so does $G$.
+\paragraph{A game separated by pruning.}
+For $d\ge2$, define $W_d$ on $P_d$ by the following witnesses.
+Take three realizing endpoints, partition their three positions into
+parts, and for each part choose an integer interval $[a,b]\subseteq[0,d]$
+containing its endpoints. Across parts report $(\mathrm R,u,v)$
+on the edge from $u$ to $v$. Within a part report
+$(\mathrm I,b-a,u-a,v-a)$. All triples of reports arising this way
+are accepted. Grouping ports by $(h,s)$ and using intervals $[s,s+h]$
+solves the pullback to $D_d$.
+
+For $0<x<d$, the questions $(x,-d,d-x)$ and $(x,d-x,-d)$
+force first-edge endpoints $(x,0)$ and $(d,d-x)$ respectively.
+There is no common raw reply. An internal reply must have offsets
+$(x,0)$ by the first pair and width exactly $x$ by the second.
+This reply is feasible at every occurrence of $x$ by isolating that
+edge in its own part. The same holds after cyclic permutation.
+At $(1,d-1,-d)$ both positive edges would have to be internal,
+putting all three positions in a single part containing $0$ and $d$,
+contrary to width one on the first edge. Thus $W_d$ is imperfect
+and one round of the pruning below suffices.
+
+\section{Two estimates for individual predicates}\label{sec:criteria}
+
+The next estimates use the predicate directly. They are useful when
+one wants a rate from a simpler game or from a restriction on the
+players' answers.
+
+\begin{proposition}[Local domain pruning]\label{prop:prune}
+Start with $D_j^0(x)=A_j$. In round $r$ keep a reply in
+$D_j^{r-1}(x)$ if and only if at every $t$ with $t_j=x$ it extends to an
+accepting tuple in $\prod_\ell D_\ell^{r-1}(t_\ell)$.
+If some question has no surviving accepting tuple, $G$ repeats
+exponentially under any positive law. More generally, an exponential
+bound on the pruned game implies one on $G$.
 \end{proposition}
-
 \begin{proof}
-By connectivity of the finite pair projection, the maximal correlation $r$ of centered unit-variance functions satisfies $r<1$. Standard compactness plus second-order Taylor expansion near constant functions yields $1<p<2$ such that $\E[u(X)v(Y)]\le \|u\|_p\|v\|_p$ for all nonnegative $u,v$, which tensorizes to $n$ independent coordinates by induction. Let $P_z,Q_z$ be the marginal probabilities of the two players outputting flag word $z\in F^n$. Success with common flag word $z$ is at most $(P_zQ_z)^{1/p}$, and also at most $b^n$ for a uniform $b<1$ (fixing coordinates outside the most frequent flag in $z$, which occurs at least $n/|F|$ times). Interpolating gives $b^{(1-p/2)n}\sqrt{P_zQ_z}$; summing over $z$ and applying Cauchy--Schwarz yields $b^{(1-p/2)n}$.
+For a word strategy let $W$ denote success everywhere and let $B_r$
+count positions where some reply is outside the round-$r$ domain.
+For a random question $T\sim\mu$ write
+$\gamma=\min_{j,t}\Pr[T=t\mid T_j=t_j]>0$. For each $\theta>0$,
+\[
+ \Pr(W,\ B_r\ge\theta n)\le
+ k e^{-\gamma\theta n/(8k)}+
+ \Pr(W,\ B_{r-1}\ge\gamma\theta n/(2k)).
+\]
+Indeed some player has at least $\theta n/k$ excluded replies.
+Condition separately on each candidate player's word. Its excluded
+positions and replies are fixed. At each choose a question forbidding
+a completion within the preceding domains. For a previously excluded
+reply any incident question works. The questions match their witnesses
+independently with probabilities at least $\gamma$, and on $W$ each
+match contributes to $B_{r-1}$. The binomial lower tail and a union
+bound over players give the inequality. Since $B_0=0$, the left side
+decays exponentially for each fixed round.
+
+The domains stabilize after finitely many rounds. If a question has
+no surviving tuple, all its occurrences contribute to the final count
+on $W$, and its frequency has an exponential lower tail. Otherwise
+suppose the pruned bound is $a^n$, $a<1$. For each candidate exceptional
+set of at most $\epsilon n$ positions fix its questions. Outside the
+set, replace any excluded output by a fixed surviving reply for that
+letter. Whenever the candidate contains all actual exceptions and $W$
+holds, the resulting pruned strategy wins. For $0<\epsilon<1/2$ the
+union bound costs at most $\exp(nH(\epsilon))a^{(1-\epsilon)n}$,
+where $H$ is binary entropy in nats. Choose $\epsilon$ small and use
+the preceding tail for the remaining event. A constant prefactor can
+be absorbed by decreasing the exponent, since fixing all but one
+coordinate gives $v_\mu(G,n)\le v_\mu(G,1)<1$.
 \end{proof}
 
-For example, on every nondegenerate full slice $P_{m,c}$ (including the asymmetric 12-question slices $P_{4,4},P_{4,5}$ and $P_{5,6}$), the full-support-only deletion-flag game asking players to agree on one omitted question $t\in P_{m,c}$ distinct from the input has uniform value $1-1/|P_{m,c}|$ and decays exponentially by Proposition~\ref{prop:shared-flag}.
+\paragraph{An endpoint example on $P_2$.}
+Ask for realizing ordered endpoints on nonzero letters and a dummy
+on zero. Under the uniform law the one-round value is $13/19$.
+Indeed, the center and six permutations of $(2,0,-2)$ pass for all
+locally valid replies. Write $p_i,m_i\in\{0,1\}$ for the lower endpoint
+chosen by player $i$ at $+1,-1$. The six inner tests ask for
+$p_i=m_j$ with $i\ne j$, the edges of a six-cycle. The three permutations
+of $(1,1,-2)$ count cyclic drops in the $p_i$, and those of
+$(-1,-1,2)$ count cyclic rises in the $m_i$. There are at most two
+such transitions in total. Either at least two cycle equalities fail
+or all six bits coincide and there are no transitions. Equal bits thus
+attain the maximum. For a single player each sign of magnitude one
+excludes at least one of four incident tests, and this is attainable.
+Conditioning on that player's word gives the upper bound $(17/19)^n$,
+exact for this one-player relaxation.
 
-\section{Formalization and verification}\label{sec:verify}
+\begin{proposition}[Agreement on a flag]\label{prop:flag}
+Let $\mu$ be positive on $S$ and suppose two players have a connected
+pair projection. Each derives a
+flag in a finite set $F$ from its own question and answer, and acceptance
+requires agreement. If imposing any fixed common flag $f$ gives a
+bound $a^n$ with the same $0<a<1$, then for some $1<p<2$ depending
+only on the pair law,
+\[
+                      v_\mu(G,n)\le a^{(1-p/2)n/|F|}.
+\]
+\end{proposition}
+\begin{proof}
+We give a direct proof of the finite hypercontractive estimate
+used here (cf.\ Ahlswede and G\'acs \cite[Theorems~2--3]{AG}).
+Let $X,Y$ denote the two questions. Their maximal correlation $r$ on
+centered functions is less than one. Indeed, by compactness equality
+would give nonconstant functions equal along every edge, contradicting
+connectivity. Take $r=0$ if a centered space is trivial. We claim that
+for some $p<2$ and all nonnegative $u,v$,
+\begin{equation}\label{eq:hc}
+                  \E u(X)v(Y)\le\|u\|_p\|v\|_p .
+\end{equation}
+Normalize both means to one, omitting the zero case. For $u=1+h$ near
+one and $p\in[p_0,2]$ with $1+r<p_0<2$,
+\[
+ \|1+h\|_p=1+\tfrac{p-1}{2}\E h^2+
+ O(\|h\|_\infty\E h^2).
+\]
+The expansion is uniform by Taylor's theorem on a compact interval
+around one. The covariance is at most $r(\operatorname{Var}u+
+\operatorname{Var}v)/2$, proving \eqref{eq:hc} near the constant pair.
+Elsewhere on the compact normalized set the inequality is strict at
+$p=2$ by Cauchy--Schwarz and connectivity. Choosing $p$ close to two
+suffices. Applying \eqref{eq:hc} in the last coordinate and then to
+the resulting slice norms proves the product inequality by induction.
 
-The accompanying repository provides two independent layers of machine verification with the exact scope boundary recorded in Table~\ref{tab:scope}.
+For a flag word $z$, let $P_z,Q_z$ be the players' marginal probabilities
+of producing it. Success with this word has probability at most
+$(P_zQ_z)^{1/p}$ by the product inequality. It is also at most
+$a^{n/|F|}$ by retaining just the positions of a most frequent flag
+in $z$ and fixing the other questions. Raise the first bound to $p/2$
+and the second to $1-p/2$, multiply, and use
+$\sum_z\sqrt{P_zQ_z}\le1$.
+\end{proof}
 
-\paragraph{Zero-Mathlib Lean~4 and triple-kernel replay.}
-Under \texttt{lean4/}, the library \texttt{HiddenBitGrid} (3,126 lines across nine modules, \texttt{leanprover/lean4:v4.35.0}, zero Mathlib dependencies, zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}) formalizes end-to-end exact rational proofs of:
-\begin{itemize}[leftmargin=1.8em]
-\item \texttt{jensen\_grid\_general}: uniform common-side complete-grid inequality in arbitrary arity $m$ over heterogeneous finite vertex spaces;
-\item \texttt{conditional\_transcript\_word\_bound}: uniform conditional-transcript column factorization for whole-word events;
-\item \texttt{multifiber\_diagonal\_bound}: non-vacuous multi-fiber collision-class bound bundling injective embeddings and per-witness tag maps inside each \texttt{FiberWitness};
-\item {\small\texttt{s7\_exponential\_parallel\_repetition}}: end-to-end exact rational exponential parallel repetition on $S_7$ for every $n\ge 1$, every imperfect game ($K=k_1k_2k_3$), and every positive rational law $\mu$ with explicit rate $r_K = 1-\frac{13423/131072}{216 K^2}<1$, together with the uniform-law theorem {\small\texttt{s7\_uniform\_exponential\_parallel\_repetition}};
-\item {\small\texttt{sidon\_exponential\_parallel\_repetition}}: end-to-end exact rational exponential parallel repetition for every collapsed-diagonal triangle model of size $d\ge 2$ at explicit $L=d^K(d^3-1)$;
-\item {\small\texttt{SpecGate.lean}}: explicit type-ascription gates, {\small\texttt{rfl}} rate-formula checks, and three concrete positive-length non-vacuity witnesses---namely {\small\texttt{nonvacuity\_multifiber\_positive\_length}}, the $S_7$ witness {\small\texttt{nonvacuity\_s7\_positive\_prob}} (certifying exact win probability $6/7$ at $n=1$), and the collapsed-triangle witness {\small\texttt{nonvacuity\_sidon\_positive\_length}}.
-\end{itemize}
-Exporting the transitive closure of all thirteen gated declarations produces a 25,040,202-byte \texttt{lean4export} archive (shipped in compressed form as \texttt{hidden-bit-grid.ndjson.gz}, with raw SHA-256 digest \texttt{0041186e...bc2558}), independently accepted with exit code~$0$ by \texttt{leanchecker}, \texttt{leanchecker-paranoid}, and the Rust external checker \texttt{nanoda\_bin} across all \textbf{5,372 declarations} using strictly the standard axioms $\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}$.
+For instance, on a nondegenerate slice ask the players to agree on
+one question to omit, distinct from the input. Connectivity forces a
+perfect table to name a constant question, which fails there. Under
+the uniform law the one-round value is $1-1/|P|$, and the same base
+works for every fixed flag in Proposition~\ref{prop:flag}. On $P_2$
+this game and the incidence-parity game both have value $18/19$,
+although only the former requires the players to agree on a name.
 
-\paragraph{Standalone Python verification.}
-Four pure-standard-library scripts under \texttt{verify/} contain zero \texttt{assert} statements (AST-checked) and produce byte-identical outputs under both \texttt{python3 -I -B} and \texttt{python3 -O}:
-\begin{itemize}[leftmargin=1.8em]
-\item {\small\texttt{verify\_grid.py}}: checks all 771 connected binary graphs through five vertices, the non-abelian $S_4$ right-Sidon example, the 254-question two-fiber hypergraph, and the finite $\F_2$ parity tables on $C_\Phi$ ($19{,}675$ plays) and $D_2$ ($990$ plays) via independent decoded-table replay directly against the incidence-parity acceptance rule;
-\item {\small\texttt{verify\_slices.py}}: checks the $13/19$ endpoint optimum on $P_2$, the center-rooted parity deletion witnesses, and the $p=2$ agreement diagnostics;
-\item {\small\texttt{verify\_hidden\_grid.py}} and {\small\texttt{verify\_tensor\_and\_conditioning.py}}: check the exact two-round $S_7$ certificate optima ($17/49$, $36/49$), the $S_7$ pair spectrum and three-way tensor, and the finite-grid numerical bounds.
-\end{itemize}
+\section*{Scope of the verification}
+
+All arguments above are analytic or combinatorial. The accompanying
+Lean~4 development proves a rational specialization of
+Theorem~\ref{thm:s7} for every whole-word strategy. It uses
+$K_{\rm all}=\prod_j|A_j|$ and the rational base
+\[
+ 1-\lambda+\lambda\left(1-\frac{13423}{131072\cdot216 K_{\rm all}^2}\right)
+\]
+for rational laws and rational $0<\lambda\le1$ with $\mu\ge\lambda\nu$.
+It also proves a rational bound for collapsed-diagonal triangles
+with $d\ge2$ vertex values and one diagonal class. There the side
+length is $L=d^{K_{\rm all}}(d^3-1)$ and the base before thinning
+is $1-(1-d^{K_{\rm all}}(1-d^{-3})^L)/L^3$.
+
+The general formal lemmas cover uniform finite spaces with common grid
+size, the conditional column estimate given its feasibility hypotheses,
+and the counting step of \eqref{eq:many} given the missing-name property.
+The sharper accepting-answer parameter, the characterizations, the
+optimality statement for the test and the product transfer are proved
+on paper. The scripts check small marked graphs, the two-player criterion on
+connected $3\times3$ and $3\times4$ graphs, the three-corner game, and the
+parity tables on $C_\Phi$ and $D_2$ for the 19-question slice. Neither
+obstruction requires an enumeration.
 
 \medskip
-\noindent\textbf{Author contributions and use of AI.} Peiwei Wu and Qian Peng conceived the research program, posed the hidden-vertex grid parallel repetition problem, directed the proof strategy, and take responsibility for the content of the paper. AI assistants (Codex and Antigravity) contributed to proof exploration, verification scripting, Lean~4 formalization, and manuscript drafting.
+\noindent\textbf{Author contributions and use of AI.}
+Peiwei Wu and Qian Peng conceived the research program, shaped the mathematical framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, Lean 4 formalization, and manuscript drafting.
 
-\begin{thebibliography}{10}
+\begin{thebibliography}{12}
+\bibitem{AG}
+R.~Ahlswede and P.~G\'acs.
+\href{https://doi.org/10.1214/aop/1176995937}{Spreading of sets in product spaces and hypercontraction of the Markov operator}.
+\emph{Ann. Probab.}, 4(6):925--939, 1976.
 
-\bibitem{Behrend46}
+\bibitem{Beh}
 F.~A. Behrend.
-\newblock On sets of integers which contain no three terms in arithmetical progression.
-\newblock {\em Proc. Natl. Acad. Sci. USA}, 32(12):331--332, 1946.
+\href{https://doi.org/10.1073/pnas.32.12.331}{On sets of integers which contain no three terms in arithmetical progression}.
+\emph{Proc. Natl. Acad. Sci. USA}, 32(12):331--332, 1946.
 
-\bibitem{BBKLMM26}
+\bibitem{BB}
 A.~Bhangale, M.~Braverman, S.~Khot, Y.~P. Liu, D.~Minzer, and K.~Mittal.
-\newblock An analytical approach to parallel repetition via CSP inverse theorems.
-\newblock In {\em STOC 2026}, pages 298--304, 2026. arXiv:2511.03083.
+\href{https://doi.org/10.1145/3798129.3800749}{An analytical approach to parallel repetition via CSP inverse theorems}.
+In \emph{STOC}, pp.~298--304, 2026.
+\href{https://arxiv.org/abs/2511.03083}{Full paper, arXiv:2511.03083}.
 
-\bibitem{BKM26}
-M.~Braverman, S.~Khot, and D.~Minzer.
-\newblock Parallel repetition for the GHZ game: Exponential decay.
-\newblock {\em SIAM J. Comput.}, 55(3):FOCS23-33--FOCS23-41, 2026. arXiv:2211.13741.
+\bibitem{BM}
+M.~Braverman and D.~Minzer (communicators).
+\href{https://mbraverm.princeton.edu/files/general_parallel_repetition_HJ.pdf}{Parallel repetition for all $k$-player games}.
+Manuscript, 8 December 2026.
 
-\bibitem{GMRZ22}
-U.~Girish, K.~Mittal, R.~Raz, and W.~Zhan.
-\newblock Polynomial bounds on parallel repetition for all 3-player games with binary inputs.
-\newblock In {\em APPROX/RANDOM 2022}, LIPIcs 245, pages 6:1--6:17, 2022. arXiv:2204.00858.
+\bibitem{FV}
+U.~Feige and O.~Verbitsky.
+\href{https://doi.org/10.1007/s00493-002-0001-0}{Error reduction by parallel repetition---a negative result}.
+\emph{Combinatorica}, 22(4):461--478, 2002.
 
-\bibitem{HHR16}
+\bibitem{Gem}
+Gemini.
+\href{https://github.com/google/gemini-math/blob/main/multi-player-parallel-repetition/paper.pdf}{Exponential parallel repetition for all multiplayer games}.
+Google, 2026.
+
+\bibitem{HHR}
 J.~H\k{a}z\l{}a, T.~Holenstein, and A.~Rao.
-\newblock Forbidden subgraph bounds for parallel repetition and the density Hales--Jewett theorem.
-\newblock arXiv:1604.05757, 2016.
+\href{https://arxiv.org/abs/1604.05757}{Forbidden subgraph bounds for parallel repetition and the density Hales--Jewett theorem}.
+arXiv:1604.05757, 2016.
 
-\bibitem{LLM26}
-Y.~P. Liu, S.~Lovett, and K.~Mittal.
-\newblock Improved parallel repetition for GHZ-supported games via spreadness.
-\newblock In {\em CCC 2026}, LIPIcs 383, pages 6:1--6:21, 2026. arXiv:2602.09290.
-
-\bibitem{Mittal25}
+\bibitem{Mit}
 K.~Mittal.
-\newblock Multiplayer parallel repetition is the same as high-dimensional extremal combinatorics.
-\newblock arXiv:2510.24910, 2025.
+\href{https://arxiv.org/abs/2510.24910}{Multiplayer parallel repetition is the same as high-dimensional extremal combinatorics}.
+arXiv:2510.24910, 2025.
 
-\bibitem{WP-group}
+\bibitem{Mit26}
+K.~Mittal.
+\href{https://eccc.weizmann.ac.il/report/2026/372/}{Exponential parallel repetition for all multiplayer games: An exposition}.
+\emph{Electronic Colloquium on Computational Complexity}, TR26-372, 2026.
+
+\bibitem{Raz}
+R.~Raz.
+\href{https://doi.org/10.1137/S0097539795280895}{A parallel repetition theorem}.
+\emph{SIAM J. Comput.}, 27(3):763--803, 1998.
+
+\bibitem{Tseitin}
+G.~S. Tseitin.
+\href{https://doi.org/10.1007/978-3-642-81955-1_28}{On the complexity of derivation in propositional calculus}.
+In \emph{Automation of Reasoning}, pp.~466--483. Springer, 1983.
+
+\bibitem{WP}
 P.~Wu and Q.~Peng.
-\newblock Stretched-Exponential Parallel Repetition for Multiplayer Games on Finite-Group Product Supports.
-\newblock Preprint, December 2026. \href{https://doi.org/10.5281/zenodo.25060750}{doi:10.5281/zenodo.25060750}.
-
-\bibitem{WP-latin}
-P.~Wu and Q.~Peng.
-\newblock Polynomial Parallel Repetition for Three-Player Games on Finite Latin-Square Supports.
-\newblock Preprint, December 2026. \href{https://doi.org/10.5281/zenodo.25064385}{doi:10.5281/zenodo.25064385}.
-
-\bibitem{WP-idm}
-P.~Wu and Q.~Peng.
-\newblock Polynomial Parallel Repetition for Multiplayer Games with Independent Deletion Marginals.
-\newblock Preprint, December 2026. \href{https://doi.org/10.5281/zenodo.25066497}{doi:10.5281/zenodo.25066497}.
-
+\href{https://doi.org/10.5281/zenodo.25066497}{Polynomial parallel repetition for multiplayer games with independent deletion marginals}.
+Preprint, 2026.
 \end{thebibliography}
-
 \end{document}
